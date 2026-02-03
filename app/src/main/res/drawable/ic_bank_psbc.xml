@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 邮储银行 PSBC - 绿色背景 -->
+    <path
+        android:fillColor="#007E3E"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 邮政Logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M228.6 301.7h566.9v69.3H264v320h496v-144h-56v72H336V442.7h459.4v-141H228.6z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M738.3 369.3v-49.1H285.7v49.1h452.6zM704 635.7v-28h-312v28h312zM392 497.3h280v28H392v-28z"/>
+</vector>

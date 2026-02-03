@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 平安银行 PAB - 橙色背景 -->
+    <path
+        android:fillColor="#EA5504"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 平安Logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 208l-288 128v176c0 154.8 123.6 295.6 288 336 164.4-40.4 288-181.2 288-336V336L512 208zM704 496h-144v-48h96v-64h-96v-48h144v-48h-192v256h192v-48z"/>
+     <!-- 简化A图形作为Logo示意 -->
+</vector>

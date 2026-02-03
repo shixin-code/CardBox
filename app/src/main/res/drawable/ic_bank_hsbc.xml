@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- HSBC - 红色菱形图案 -->
+    <path
+        android:fillColor="#DB0011"
+        android:pathData="M512 512 L212 212 L212 812 Z" />
+    <path
+        android:fillColor="#DB0011"
+        android:pathData="M512 512 L812 212 L812 812 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 512 L212 212 L812 212 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 512 L212 812 L812 812 Z" />
+</vector>

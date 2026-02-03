@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 中信银行 CITIC - 红色背景 -->
+    <path
+        android:fillColor="#D80C18"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 中信Logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M495.2 258.9c0-38.3 31.1-69.4 69.4-69.4s69.4 31.1 69.4 69.4 -31.1 69.4-69.4 69.4 -69.4-31.1-69.4-69.4zM456.9 762.3V385.1h-74.8v377.2h74.8zM606.5 762.3V562.9h74.8v199.3h-74.8zM245.8 456.4v305.9h282.4v-74.8H320.6V456.4h-74.8zM570.6 690.8h199.3v74.8H570.6v-74.8z"/>
+</vector>

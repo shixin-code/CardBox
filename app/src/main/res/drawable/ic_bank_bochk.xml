@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 中银香港 BOCHK - 红色背景 -->
+    <path
+        android:fillColor="#B7142E"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+        
+    <!-- “中”字古钱币图案 (与BOC相同，但标记为BOCHK) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 192c176.7 0 320 143.3 320 320S688.7 832 512 832 192 688.7 192 512 335.3 192 512 192m0-80C291.1 112 112 291.1 112 512s179.1 400 400 400 400-179.1 400-400S732.9 112 512 112z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M511.9 444h116.5v136H511.9zM395.6 580h63.2V444h-63.2zM458.8 632.7v72.8H565v-72.8zM458.8 318.5H565v72.8H458.8zM511.9 271.6h-53.1c-145 0-262.5 117.5-262.5 262.5 0 132.8 98.7 242.4 226.2 260v-86.8H319V391.3h103.5v-75.1h178.6v75.1H705v315.9H598.5v86.8c127.5-17.6 226.2-127.2 226.2-260 0-145-117.5-262.5-262.5-262.5h-50.3z"/>
+</vector>

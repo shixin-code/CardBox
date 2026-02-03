@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 光大银行 CEB - 紫色背景 -->
+    <path
+        android:fillColor="#6A1682"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 光大Logo -->
+    <path
+        android:fillColor="#F6B800"
+        android:pathData="M512 256 L600 450 L800 450 L650 580 L720 780 L512 650 L304 780 L374 580 L224 450 L424 450 Z"/> 
+    <!-- 由于光大银行Logo较复杂，这里使用简化版示意，实际应使用更精确路径 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M312 350 h400 v324 h-400 z"
+        android:fillAlpha="0"/>
+</vector>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 民生银行 CMBC - 蓝绿色背景 -->
+    <path
+        android:fillColor="#005A9C"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+        
+    <!-- 民生Logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M239.5 540.6c32.8 18.2 68.3 32.7 106.5 43.4 38.2 10.7 78.2 16.1 119.9 16.1 41.7 0 81.7-5.4 119.9-16.1 38.2-10.7 73.7-25.2 106.5-43.4l-46.7-65.4c-25.2 13.9-52.5 25.1-81.8 33.3 -29.4 8.2-60.1 12.3-92.1 12.3 -32.1 0-62.7-4.1-92.1-12.3s-56.6-19.4-81.8-33.3L239.5 540.6z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 305.8c-32.1 0-62.7 4.1-92.1 12.3 -29.4 8.2-56.6 19.4-81.8 33.3l-48.2-65.5c32.8-18.2 68.3-32.7 106.5-43.4 38.2-10.7 78.2-16.1 119.9-16.1 41.7 0 81.7 5.4 119.9 16.1 38.2 10.7 73.7 25.2 106.5 43.4l-48.9 65.4c-25.2-13.9-52.5-25.1-81.8-33.3C608 312 568.1 305.8 512 305.8z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M466 384c-32 0-32 48 0 48s32-48 0-48z m92 0c32 0 32 48 0 48s-32-48 0-48z"
+        android:fillAlpha="0.8"/>
+</vector>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 北京银行 BOB - 红色背景 -->
+    <path
+        android:fillColor="#E60012"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 华表与天安门图案 (由简单的几何图形模拟) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 250 L512 774 M350 400 L674 400 M350 500 L674 500 M350 600 L674 600"
+        android:strokeWidth="40"
+        android:strokeColor="#FFFFFF"
+        android:fillAlpha="0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M312 312h400v400h-400z"
+        android:fillAlpha="0.1"/>
+</vector>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 渣打银行 Standard Chartered - 蓝色/绿色交织图标 -->
+    <path
+        android:fillColor="#00A0E2"
+        android:pathData="M512 212c165.7 0 300 134.3 300 300s-134.3 300-300 300 -300-134.3-300-300 134.3-300 300-300"
+        android:fillAlpha="0.1" />
+    <path
+        android:fillColor="#00A0E2"
+        android:pathData="M400 300 C500 300 600 400 600 512 S500 724 400 724"
+        android:strokeWidth="60"
+        android:strokeColor="#00A0E2"
+        android:fillAlpha="0" />
+    <path
+        android:fillColor="#00B140"
+        android:pathData="M624 300 C524 300 424 400 424 512 S524 724 624 724"
+        android:strokeWidth="60"
+        android:strokeColor="#00B140"
+        android:fillAlpha="0" />
+</vector>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 大连银行 BODL - 蓝色背景 -->
+    <path
+        android:fillColor="#0064B4"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 大连标志图案 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 212 L712 512 L512 812 L312 512 Z"
+        android:fillAlpha="0.4"/>
+</vector>

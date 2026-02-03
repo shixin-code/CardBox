@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 南京银行 BON - 红色背景 -->
+    <path
+        android:fillColor="#D71920"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 梅花图案 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 512m-200 0a200 200 0,1 0,400 0a200 200 0,1 0,-400 0Z"
+        android:fillAlpha="0.3"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 350 L612 450 L512 550 L412 450 Z" />
+</vector>

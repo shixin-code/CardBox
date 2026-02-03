@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 华夏银行 HXB - 红色背景 -->
+    <path
+        android:fillColor="#E60012"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 华夏龙Logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M784.4 340.3c-28.8-49.8-67.4-92.4-113.6-125.8C624.6 181.1 570.6 160 512 160c-58.6 0-112.6 21.1-158.8 54.5 -46.2 33.4-84.8 76-113.6 125.8 -43.1 74.4-56.3 162.7-36.2 245.9 20.1 83.2 73.6 156.4 148.2 201.7 48.7 29.6 104.7 45.1 160.4 45.1 55.7 0 111.7-15.5 160.4-45.1 74.6-45.3 128.1-118.5 148.2-201.7C840.7 503 827.5 414.7 784.4 340.3zM512 736c-123.7 0-224-100.3-224-224s100.3-224 224-224 224 100.3 224 224S635.7 736 512 736z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 429.5c-45.6 0-82.5 36.9-82.5 82.5s36.9 82.5 82.5 82.5 82.5-36.9 82.5-82.5S557.6 429.5 512 429.5z"/>
+</vector>

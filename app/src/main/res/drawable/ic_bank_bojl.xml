@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 吉林银行 BOJL - 红色背景 -->
+    <path
+        android:fillColor="#E60012"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 吉林标志图案 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 312 L612 412 L512 512 L412 412 Z" />
+</vector>

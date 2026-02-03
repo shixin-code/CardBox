@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 兴业银行 CIB - 蓝色背景 -->
+    <path
+        android:fillColor="#004186"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- CIB Logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M312 360c-26.5 0-48 21.5-48 48s21.5 48 48 48 48-21.5 48-48 -21.5-48-48-48z m200 0c-26.5 0-48 21.5-48 48s21.5 48 48 48 48-21.5 48-48 -21.5-48-48-48z m200 0c-26.5 0-48 21.5-48 48s21.5 48 48 48 48-21.5 48-48 -21.5-48-48-48z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M280 500h464v164H280z"/>
+</vector>

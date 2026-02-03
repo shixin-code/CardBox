@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 江苏银行 BOJS - 蓝色背景 -->
+    <path
+        android:fillColor="#0055A2"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 茉莉花与钱币结合图案 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 312l200 200-200 200-200-200z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 212 C677.7 212 812 346.3 812 512 S677.7 812 512 812 212 677.7 212 512 346.3 212 512 212"
+        android:fillAlpha="0.2"/>
+</vector>

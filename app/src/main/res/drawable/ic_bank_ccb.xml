@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 建设银行 CCB - 蓝色背景 -->
+    <path
+        android:fillColor="#09438D"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 方圆双C图案 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M616.5 683.9l-38.4-38.9c56.4-55.7 56.4-146.4 0.3-202.4 -26.9-26.9-62.7-41.7-100.8-41.7 -38.1 0-73.9 14.8-100.8 41.7l-94.4 94.4c21.6 44.8 54.7 82.8 96 110l-45.6 45.1C219 622.3 189 486.2 263.1 364.5c40.5-66.5 112.5-107.2 190.5-107.2 112.2 0 216 85.9 227.1 198l54.4-54.4 55.4 55.4L616.5 683.9zM695.6 541c4 39.8-7.3 80.2-32.5 112.2L361.6 351.6c67-67.6 176.4-67.6 243.6 0.3 27.5 27.8 44.8 63 48.7 99.8L695.6 541z"/>
+</vector>

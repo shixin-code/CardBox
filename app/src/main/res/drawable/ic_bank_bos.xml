@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 上海银行 BOS - 蓝色背景 -->
+    <path
+        android:fillColor="#004A96"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 上海银行S形标识 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 212c165.7 0 300 134.3 300 300s-134.3 300-300 300 -300-134.3-300-300 134.3-300 300-300m0-60C346.3 152 212 286.3 212 452s134.3 300 300 300 300-134.3 300-300S677.7 152 512 152z"
+        android:fillAlpha="0.2"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M312 512c0-110.5 89.5-200 200-200s200 89.5 200 200 -89.5 200-200 200 -200-89.5-200-200z m80 0c0 66.3 53.7 120 120 120s120-53.7 120-120 -53.7-120-120-120 -120 53.7-120 120z"/>
+</vector>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 广发银行 CGB - 红色背景 -->
+    <path
+        android:fillColor="#C8102E"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 广发汇字Logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 112L128 304v416l384 192 384-192V304L512 112z m-32 544h-64v-64h64v64z m160 0h-64v-64h64v64z m128-128H256V368h512v160z"/>
+</vector>

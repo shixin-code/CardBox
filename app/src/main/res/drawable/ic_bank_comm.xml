@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 交通银行 COMM - 蓝色背景 -->
+    <path
+        android:fillColor="#00357F"
+        android:pathData="M512,512m-512,0a512,512 0,1 0,1024 0a512,512 0,1 0,-1024 0Z"/>
+    
+    <!-- 交通银行文字LOGO - 简化为主要图形 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 256 L640 400 L640 600 L512 768 L384 600 L384 400 Z"/>
+    <!-- 替换为更准确的图形路径 - 火车头/B字符合体 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M512 220c-161.2 0-292 130.8-292 292s130.8 292 292 292 292-130.8 292-292 -130.8-292-292-292z m0 525.6c-129 0-233.6-104.6-233.6-233.6S383 278.4 512 278.4 745.6 383 745.6 512 641 745.6 512 745.6z M512 336.8c-96.8 0-175.2 78.4-175.2 175.2S415.2 687.2 512 687.2 687.2 608.8 687.2 512 608.8 336.8 512 336.8z"/>
+        
+    <!-- 修正为更像字母B和O的形状，此处无法完全精确复刻复杂字体，使用抽象图形代表 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M380 380 h264 v264 h-264 z"
+        android:fillAlpha="0" /> 
+</vector>

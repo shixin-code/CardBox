@@ -22,6 +22,7 @@ import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.data.repository.BankRepository
 import com.freeme.cardbox.data.repository.CardRepository
 import com.freeme.cardbox.databinding.FragmentAddCardBinding
+import com.freeme.cardbox.ui.dialog.BankSelectorDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.first
@@ -42,7 +43,7 @@ class AddCardFragment : Fragment() {
     private var cardType: CardType = CardType.CREDIT
     private var selectedBankId: Long? = null
     private var selectedTags = mutableListOf<String>()
-    private var banks: List<Bank> = emptyList()
+    private var banks: MutableList<Bank> = mutableListOf()
     
     private var existingCard: Card? = null
     
@@ -121,42 +122,127 @@ class AddCardFragment : Fragment() {
     
     private fun setupBankDropdown() {
         lifecycleScope.launch {
-            banks = bankRepository.getAllBanks().first()
-            val bankNames = banks.map { it.name }
-            val adapter = ArrayAdapter(
-                requireContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                bankNames
-            )
-            binding.bankInput.setAdapter(adapter)
+            banks = bankRepository.getAllBanks().first().toMutableList()
             
-            binding.bankInput.setOnItemClickListener { _, _, position, _ ->
-                selectedBankId = banks[position].id
+            // 点击输入框时弹出选择对话框
+            binding.bankInput.isFocusable = false
+            binding.bankInput.setOnClickListener {
+                showBankSelectorDialog()
             }
         }
     }
     
+    private fun showBankSelectorDialog() {
+        BankSelectorDialog(
+            context = requireContext(),
+            banks = banks.toMutableList(),
+            onBankSelected = { bank ->
+                selectedBankId = bank.id
+                binding.bankInput.setText(bank.name)
+                // 更新银行 logo 显示
+                updateBankLogo(bank)
+            },
+            onBankDeleted = { bank ->
+                lifecycleScope.launch {
+                    bankRepository.delete(bank)
+                    banks = bankRepository.getAllBanks().first().toMutableList()
+                }
+            },
+            onBankAdded = { bank ->
+                lifecycleScope.launch {
+                    val newId = bankRepository.insert(bank)
+                    banks = bankRepository.getAllBanks().first().toMutableList()
+                    // 自动选择新添加的银行
+                    selectedBankId = newId
+                    binding.bankInput.setText(bank.name)
+                    updateBankLogo(bank.copy(id = newId))
+                }
+            }
+        ).show()
+    }
+    
+    private fun updateBankLogo(bank: Bank) {
+        val logoResId = BankSelectorDialog.getBankLogoResId(requireContext(), bank)
+        binding.bankLayout.startIconDrawable = 
+            androidx.core.content.ContextCompat.getDrawable(requireContext(), logoResId)
+    }
+    
+    
     private fun setupTagChips() {
+        refreshTagChips()
+        
+        // 添加标签按钮点击事件
+        binding.addTagButton.setOnClickListener {
+            showAddTagDialog()
+        }
+    }
+    
+    private fun refreshTagChips() {
         binding.tagsChipGroup.removeAllViews()
         
-        CardTag.PRESET_TAGS.forEach { tag ->
+        // 显示已选标签（可删除）
+        selectedTags.forEach { tagName ->
             val chip = Chip(requireContext()).apply {
-                text = tag.name
-                isCheckable = true
-                isChecked = selectedTags.contains(tag.name)
+                text = tagName
+                isCloseIconVisible = true
+                isCheckable = false
+                textSize = 12f
+                chipMinHeight = 28f.dpToPx()
                 
-                setOnCheckedChangeListener { _, isChecked ->
-                    if (isChecked) {
-                        if (!selectedTags.contains(tag.name)) {
-                            selectedTags.add(tag.name)
-                        }
-                    } else {
-                        selectedTags.remove(tag.name)
-                    }
+                setOnCloseIconClickListener {
+                    selectedTags.remove(tagName)
+                    refreshTagChips()
                 }
             }
             binding.tagsChipGroup.addView(chip)
         }
+    }
+    
+    private fun showAddTagDialog() {
+        // 获取未选择的预设标签
+        val availablePresetTags = CardTag.PRESET_TAGS
+            .map { it.name }
+            .filter { !selectedTags.contains(it) }
+        
+        val options = availablePresetTags + "自定义..."
+        
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("添加标签")
+            .setItems(options.toTypedArray()) { _, which ->
+                if (which < availablePresetTags.size) {
+                    // 选择预设标签
+                    selectedTags.add(availablePresetTags[which])
+                    refreshTagChips()
+                } else {
+                    // 自定义标签
+                    showCustomTagDialog()
+                }
+            }
+            .show()
+    }
+    
+    private fun showCustomTagDialog() {
+        val input = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
+            hint = "输入标签名称"
+            setPadding(48, 32, 48, 32)
+        }
+        
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("自定义标签")
+            .setView(input)
+            .setPositiveButton("添加") { _, _ ->
+                val tagName = input.text?.toString()?.trim()
+                if (!tagName.isNullOrEmpty() && !selectedTags.contains(tagName)) {
+                    selectedTags.add(tagName)
+                    refreshTagChips()
+                }
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+    
+    private fun Float.dpToPx(): Float {
+        return this * resources.displayMetrics.density
     }
     
     private fun setupInputListeners() {
