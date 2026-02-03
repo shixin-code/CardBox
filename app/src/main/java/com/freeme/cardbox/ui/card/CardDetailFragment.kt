@@ -22,6 +22,7 @@ import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.data.repository.BankRepository
 import com.freeme.cardbox.data.repository.CardRepository
 import com.freeme.cardbox.databinding.FragmentCardDetailBinding
+import com.freeme.cardbox.ui.dialog.BankSelectorDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
@@ -123,7 +124,23 @@ class CardDetailFragment : Fragment() {
         // 设置银行
         lifecycleScope.launch {
             val bank = card.bankId?.let { bankRepository.getBankById(it) }
-            setDetailRow(binding.bankRow.root, getString(R.string.label_bank), bank?.name ?: "未设置")
+            if (bank != null) {
+                // 更新详情行
+                val bankRow = binding.bankRow.root
+                bankRow.findViewById<TextView>(R.id.labelText)?.text = getString(R.string.label_bank)
+                bankRow.findViewById<TextView>(R.id.valueText)?.text = bank.name
+                val logoResId = BankSelectorDialog.getBankLogoResId(requireContext(), bank)
+                bankRow.findViewById<android.widget.ImageView>(R.id.iconImage)?.setImageResource(logoResId)
+                
+                // 更新卡片预览中的银行信息
+                binding.previewBankLogo.setImageResource(logoResId)
+                binding.previewBankName.text = bank.name
+                binding.previewBankInfo.visibility = View.VISIBLE
+                binding.previewContentGroup.visibility = View.VISIBLE
+            } else {
+                setDetailRow(binding.bankRow.root, getString(R.string.label_bank), "未设置")
+                binding.previewBankInfo.visibility = View.GONE
+            }
         }
         
         // 设置卡号（可复制）

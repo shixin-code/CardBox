@@ -72,16 +72,27 @@ class AddCardFragment : Fragment() {
         
         setupToolbar()
         setupCardPreview()
-        setupBankDropdown()
         setupTagChips()
         setupInputListeners()
-        
-        // 根据卡片类型显示/隐藏账务设置
-        binding.billingSettingsContainer.isVisible = cardType == CardType.CREDIT
-        
-        // 如果是编辑模式，加载现有数据
         setupDeleteButton()
-        cardId?.let { loadExistingCard(it) }
+
+        // 使用单个协程按顺序加载数据，避免竞态条件
+        viewLifecycleOwner.lifecycleScope.launch {
+            // 1. 加载银行列表
+            banks = bankRepository.getAllBanks().first().toMutableList()
+            setupBankDropdown()
+            
+            // 2. 根据卡片类型显示/隐藏账务设置
+            binding.billingSettingsContainer.isVisible = cardType == CardType.CREDIT
+            
+            // 3. 如果是编辑模式，加载现有数据
+            cardId?.let { id ->
+                cardRepository.getCardById(id)?.let { card ->
+                    existingCard = card
+                    populateForm(card)
+                }
+            }
+        }
     }
     
     private fun setupToolbar() {
@@ -121,14 +132,13 @@ class AddCardFragment : Fragment() {
     }
     
     private fun setupBankDropdown() {
-        lifecycleScope.launch {
-            banks = bankRepository.getAllBanks().first().toMutableList()
-            
-            // 点击输入框时弹出选择对话框
-            binding.bankInput.isFocusable = false
-            binding.bankInput.setOnClickListener {
-                showBankSelectorDialog()
-            }
+        // 点击输入框或下拉箭头时弹出选择对话框
+        binding.bankInput.isFocusable = false
+        binding.bankInput.setOnClickListener {
+            showBankSelectorDialog()
+        }
+        binding.bankLayout.setEndIconOnClickListener {
+            showBankSelectorDialog()
         }
     }
     
@@ -163,8 +173,16 @@ class AddCardFragment : Fragment() {
     
     private fun updateBankLogo(bank: Bank) {
         val logoResId = BankSelectorDialog.getBankLogoResId(requireContext(), bank)
-        binding.bankLayout.startIconDrawable = 
-            androidx.core.content.ContextCompat.getDrawable(requireContext(), logoResId)
+        // 更新表单中的银行图标
+        binding.bankLayout.setStartIconDrawable(logoResId)
+        binding.bankLayout.setStartIconTintList(null)
+        
+        // 更新卡片预览中的银行信息
+        binding.previewBankLogo.setImageResource(logoResId)
+        binding.previewBankName.text = bank.name
+        binding.previewBankInfo.visibility = View.VISIBLE
+        binding.previewContentGroup.visibility = View.VISIBLE
+        binding.scanHint.visibility = View.GONE
     }
     
     
@@ -305,15 +323,7 @@ class AddCardFragment : Fragment() {
         })
     }
     
-    private fun loadExistingCard(cardId: Long) {
-        lifecycleScope.launch {
-            val card = cardRepository.getCardById(cardId)
-            card?.let { 
-                existingCard = it
-                populateForm(it) 
-            }
-        }
-    }
+    // 数据已在 onViewCreated 中加载
     
     private fun populateForm(card: Card) {
         binding.cardNameInput.setText(card.name)
@@ -331,6 +341,7 @@ class AddCardFragment : Fragment() {
             bank?.let {
                 binding.bankInput.setText(it.name, false)
                 selectedBankId = bankId
+                updateBankLogo(it)
             }
         }
         

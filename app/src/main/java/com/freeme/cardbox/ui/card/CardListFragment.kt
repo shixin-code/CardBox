@@ -16,6 +16,7 @@ import com.freeme.cardbox.data.AppDatabase
 import com.freeme.cardbox.data.model.Card
 import com.freeme.cardbox.data.model.CardBrand
 import com.freeme.cardbox.data.model.CardType
+import com.freeme.cardbox.data.repository.BankRepository
 import com.freeme.cardbox.data.repository.CardRepository
 import com.freeme.cardbox.databinding.FragmentCardListBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -33,6 +34,7 @@ class CardListFragment : Fragment() {
     
     private lateinit var cardAdapter: CardAdapter
     private lateinit var cardRepository: CardRepository
+    private lateinit var bankRepository: BankRepository
     
     private var searchQuery: String = ""
     
@@ -51,12 +53,14 @@ class CardListFragment : Fragment() {
         // 初始化数据库和仓库
         val database = AppDatabase.getDatabase(requireContext())
         cardRepository = CardRepository(database.cardDao())
+        bankRepository = BankRepository(database.bankDao())
         
         setupToolbar()
         setupRecyclerView()
         setupSearch()
         setupFab()
         setupEditMode()
+        observeBanks()
         observeCards()
         
         // 添加示例数据（仅用于测试）
@@ -190,6 +194,14 @@ class CardListFragment : Fragment() {
         // TODO: 实现标签选择对话框
     }
     
+    private fun observeBanks() {
+        lifecycleScope.launch {
+            bankRepository.getAllBanks().collectLatest { banks ->
+                cardAdapter.setBanks(banks)
+            }
+        }
+    }
+
     private fun observeCards() {
         lifecycleScope.launch {
             cardRepository.getAllCards().collectLatest { cards ->

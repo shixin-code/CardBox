@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.freeme.cardbox.R
+import com.freeme.cardbox.data.model.Bank
 import com.freeme.cardbox.data.model.Card
 import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.databinding.ItemCardBinding
@@ -19,6 +20,22 @@ class CardAdapter(
     private val onCardClick: (Card) -> Unit,
     private val onCardLongClick: (Card) -> Unit = {}
 ) : ListAdapter<Card, CardAdapter.CardViewHolder>(CardDiffCallback()) {
+    
+    private var banksMap: Map<Long, Bank> = emptyMap()
+    
+    fun setBanks(banks: List<Bank>) {
+        this.banksMap = banks.associateBy { it.id }
+        notifyDataSetChanged()
+    }
+
+    private fun getBankLogoResId(context: android.content.Context, bankId: Long?): Int {
+        val bank = bankId?.let { banksMap[it] }
+        return if (bank != null) {
+            com.freeme.cardbox.ui.dialog.BankSelectorDialog.getBankLogoResId(context, bank)
+        } else {
+            R.drawable.ic_bank_default
+        }
+    }
     
     // 是否处于编辑模式
     var isEditMode = false
@@ -97,6 +114,17 @@ class CardAdapter(
                         ContextCompat.getColor(context, R.color.badge_debit_text_dark)
                     )
                 }
+            }
+            
+            // 设置银行 Logo
+            val logoResId = getBankLogoResId(context, card.bankId)
+            binding.cardBrandIcon.setImageResource(logoResId)
+            if (logoResId == R.drawable.ic_bank_default) {
+                binding.cardBrandIcon.imageTintList = android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(context, R.color.primary)
+                )
+            } else {
+                binding.cardBrandIcon.imageTintList = null
             }
             
             // 编辑模式下的显示
