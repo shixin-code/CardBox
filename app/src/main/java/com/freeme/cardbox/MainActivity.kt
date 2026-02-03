@@ -6,7 +6,6 @@ import androidx.core.view.WindowCompat
 import androidx.navigation.findNavController
 import androidx.navigation.ui.navigateUp
 import com.freeme.cardbox.databinding.ActivityMainBinding
-l
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding

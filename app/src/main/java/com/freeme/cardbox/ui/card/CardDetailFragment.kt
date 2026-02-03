@@ -67,6 +67,7 @@ class CardDetailFragment : Fragment() {
     }
     
     private fun setupToolbar() {
+        binding.toolbar.title = getString(R.string.title_card_detail)
         binding.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }

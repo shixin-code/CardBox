@@ -8,10 +8,31 @@
     android:background="?android:colorBackground"
     tools:context=".ui.card.CardListFragment">
 
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#00000000"
+        android:fitsSystemWindows="true"
+        app:elevation="0dp">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationIcon="@drawable/ic_menu"
+            app:title="@string/title_my_cards"
+            app:titleCentered="true"
+            app:menu="@menu/menu_card_list"
+            android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
+            app:titleTextColor="?android:textColorPrimary"/>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -19,21 +40,21 @@
             android:orientation="vertical"
             android:paddingBottom="100dp">
 
-            <!-- 标题区域 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingTop="16dp">
+                android:paddingTop="8dp">
 
+                <!-- 大标题 -->
                 <TextView
                     android:id="@+id/titleText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/title_my_cards"
                     android:textColor="?android:textColorPrimary"
-                    android:textSize="24sp"
+                    android:textSize="28sp"
                     android:textStyle="bold"
                     android:layout_marginBottom="16dp"/>
 
@@ -85,60 +106,14 @@
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
 
-            <!-- 筛选标签 -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingVertical="16dp"
-                android:scrollbars="none"
-                android:clipToPadding="false">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/filterChipGroup"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="16dp"
-                    app:singleSelection="true"
-                    app:selectionRequired="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipAll"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:text="@string/filter_all"
-                        app:chipIcon="@drawable/ic_grid_view"
-                        app:chipBackgroundColor="@color/chip_background_selector"
-                        app:checkedIconEnabled="false"/>
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipPersonal"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/filter_personal"
-                        app:chipBackgroundColor="@color/chip_background_selector"
-                        app:checkedIconEnabled="false"/>
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipWork"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/filter_work"
-                        app:chipBackgroundColor="@color/chip_background_selector"
-                        app:checkedIconEnabled="false"/>
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
-
-            <!-- 卡片列表 -->
+            <!-- 卡片列表 (移除 FilterChipGroup) -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/cardRecyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
                 android:paddingHorizontal="16dp"
+                android:paddingTop="16dp"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_card"/>
 
