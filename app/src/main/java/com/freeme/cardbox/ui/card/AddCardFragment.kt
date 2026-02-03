@@ -153,19 +153,21 @@ class AddCardFragment : Fragment() {
                 updateBankLogo(bank)
             },
             onBankDeleted = { bank ->
-                lifecycleScope.launch {
+                viewLifecycleOwner.lifecycleScope.launch {
                     bankRepository.delete(bank)
                     banks = bankRepository.getAllBanks().first().toMutableList()
                 }
             },
             onBankAdded = { bank ->
-                lifecycleScope.launch {
+                viewLifecycleOwner.lifecycleScope.launch {
                     val newId = bankRepository.insert(bank)
                     banks = bankRepository.getAllBanks().first().toMutableList()
                     // 自动选择新添加的银行
                     selectedBankId = newId
-                    binding.bankInput.setText(bank.name)
-                    updateBankLogo(bank.copy(id = newId))
+                    _binding?.let { binding ->
+                        binding.bankInput.setText(bank.name)
+                        updateBankLogo(bank.copy(id = newId))
+                    }
                 }
             }
         ).show()
@@ -173,16 +175,19 @@ class AddCardFragment : Fragment() {
     
     private fun updateBankLogo(bank: Bank) {
         val logoResId = BankSelectorDialog.getBankLogoResId(requireContext(), bank)
-        // 更新表单中的银行图标
-        binding.bankLayout.setStartIconDrawable(logoResId)
-        binding.bankLayout.setStartIconTintList(null)
-        
-        // 更新卡片预览中的银行信息
-        binding.previewBankLogo.setImageResource(logoResId)
-        binding.previewBankName.text = bank.name
-        binding.previewBankInfo.visibility = View.VISIBLE
-        binding.previewContentGroup.visibility = View.VISIBLE
-        binding.scanHint.visibility = View.GONE
+        // 安全地更新 UI
+        _binding?.let { binding ->
+            // 更新表单中的银行图标
+            binding.bankLayout.setStartIconDrawable(logoResId)
+            binding.bankLayout.setStartIconTintList(null)
+            
+            // 更新卡片预览中的银行信息
+            binding.previewBankLogo.setImageResource(logoResId)
+            binding.previewBankName.text = bank.name
+            binding.previewBankInfo.visibility = View.VISIBLE
+            binding.previewContentGroup.visibility = View.VISIBLE
+            binding.scanHint.visibility = View.GONE
+        }
     }
     
     
@@ -452,15 +457,17 @@ class AddCardFragment : Fragment() {
             updatedAt = System.currentTimeMillis()
         )
         
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             if (cardId != null) {
                 cardRepository.update(card)
             } else {
                 cardRepository.insert(card)
             }
             
-            Toast.makeText(requireContext(), R.string.msg_card_saved, Toast.LENGTH_SHORT).show()
-            findNavController().navigateUp()
+            _binding?.let {
+                Toast.makeText(requireContext(), R.string.msg_card_saved, Toast.LENGTH_SHORT).show()
+                findNavController().navigateUp()
+            }
         }
     }
     
@@ -492,16 +499,13 @@ class AddCardFragment : Fragment() {
             .setTitle("删除卡片")
             .setMessage("确定要删除这张卡片吗？此操作不可撤销。")
             .setPositiveButton("删除") { _, _ ->
-                lifecycleScope.launch {
+                viewLifecycleOwner.lifecycleScope.launch {
                     cardId?.let { cardRepository.deleteById(it) }
-                    // Navigate back twice (to list) or just up? 
-                    // Since we are in Edit (AddCardFragment), Up goes to Detail.
-                    // But Detail will fail if card is gone? No, Detail observes flow.
-                    // If card is deleted, Detail should probably exit.
-                    // Or we navigate to CardList.
-                    // Easier: Pop to CardList.
-                    findNavController().popBackStack(R.id.cardListFragment, false)
-                    Toast.makeText(requireContext(), R.string.msg_card_deleted, Toast.LENGTH_SHORT).show()
+                    
+                    _binding?.let {
+                        findNavController().popBackStack(R.id.cardListFragment, false)
+                        Toast.makeText(requireContext(), R.string.msg_card_deleted, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             .setNegativeButton("取消", null)

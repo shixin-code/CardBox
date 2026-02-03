@@ -27,6 +27,8 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
 
 /**
  * 卡片详情页面
@@ -87,17 +89,22 @@ class CardDetailFragment : Fragment() {
 
     
     private fun observeCard() {
-        lifecycleScope.launch {
-            cardRepository.getCardByIdFlow(cardId).collectLatest { card ->
-                card?.let { 
-                    currentCard = it
-                    displayCard(it)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                cardRepository.getCardByIdFlow(cardId).collectLatest { card ->
+                    card?.let { 
+                        currentCard = it
+                        displayCard(it)
+                    }
                 }
             }
         }
     }
     
     private fun displayCard(card: Card) {
+        // 安全地访问 binding
+        val binding = _binding ?: return
+        
         // 设置标题
         binding.toolbar.title = if (card.cardType == CardType.CREDIT) {
             getString(R.string.title_credit_card_detail)
@@ -122,24 +129,26 @@ class CardDetailFragment : Fragment() {
         setDetailRow(binding.cardNameRow.root, getString(R.string.label_card_name), card.name)
         
         // 设置银行
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val bank = card.bankId?.let { bankRepository.getBankById(it) }
-            if (bank != null) {
-                // 更新详情行
-                val bankRow = binding.bankRow.root
-                bankRow.findViewById<TextView>(R.id.labelText)?.text = getString(R.string.label_bank)
-                bankRow.findViewById<TextView>(R.id.valueText)?.text = bank.name
-                val logoResId = BankSelectorDialog.getBankLogoResId(requireContext(), bank)
-                bankRow.findViewById<android.widget.ImageView>(R.id.iconImage)?.setImageResource(logoResId)
-                
-                // 更新卡片预览中的银行信息
-                binding.previewBankLogo.setImageResource(logoResId)
-                binding.previewBankName.text = bank.name
-                binding.previewBankInfo.visibility = View.VISIBLE
-                binding.previewContentGroup.visibility = View.VISIBLE
-            } else {
-                setDetailRow(binding.bankRow.root, getString(R.string.label_bank), "未设置")
-                binding.previewBankInfo.visibility = View.GONE
+            _binding?.let { binding ->
+                if (bank != null) {
+                    // 更新详情行
+                    val bankRow = binding.bankRow.root
+                    bankRow.findViewById<TextView>(R.id.labelText)?.text = getString(R.string.label_bank)
+                    bankRow.findViewById<TextView>(R.id.valueText)?.text = bank.name
+                    val logoResId = BankSelectorDialog.getBankLogoResId(requireContext(), bank)
+                    bankRow.findViewById<android.widget.ImageView>(R.id.iconImage)?.setImageResource(logoResId)
+                    
+                    // 更新卡片预览中的银行信息
+                    binding.previewBankLogo.setImageResource(logoResId)
+                    binding.previewBankName.text = bank.name
+                    binding.previewBankInfo.visibility = View.VISIBLE
+                    binding.previewContentGroup.visibility = View.VISIBLE
+                } else {
+                    setDetailRow(binding.bankRow.root, getString(R.string.label_bank), "未设置")
+                    binding.previewBankInfo.visibility = View.GONE
+                }
             }
         }
         

@@ -8,7 +8,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.freeme.cardbox.R
@@ -195,31 +197,37 @@ class CardListFragment : Fragment() {
     }
     
     private fun observeBanks() {
-        lifecycleScope.launch {
-            bankRepository.getAllBanks().collectLatest { banks ->
-                cardAdapter.setBanks(banks)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                bankRepository.getAllBanks().collectLatest { banks ->
+                    cardAdapter.setBanks(banks)
+                }
             }
         }
     }
 
     private fun observeCards() {
-        lifecycleScope.launch {
-            cardRepository.getAllCards().collectLatest { cards ->
-                updateCardList(cards)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                cardRepository.getAllCards().collectLatest { cards ->
+                    updateCardList(cards)
+                }
             }
         }
     }
     
     private fun filterCards() {
-        lifecycleScope.launch {
-            val flow = if (searchQuery.isNotEmpty()) {
-                cardRepository.searchCards(searchQuery)
-            } else {
-                cardRepository.getAllCards()
-            }
-            
-            flow.collectLatest { cards ->
-                updateCardList(cards)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val flow = if (searchQuery.isNotEmpty()) {
+                    cardRepository.searchCards(searchQuery)
+                } else {
+                    cardRepository.getAllCards()
+                }
+                
+                flow.collectLatest { cards ->
+                    updateCardList(cards)
+                }
             }
         }
     }
@@ -227,13 +235,15 @@ class CardListFragment : Fragment() {
     private fun updateCardList(cards: List<Card>) {
         cardAdapter.submitList(cards)
         
-        // 显示/隐藏空状态
-        if (cards.isEmpty()) {
-            binding.emptyStateLayout.visibility = View.VISIBLE
-            binding.cardRecyclerView.visibility = View.GONE
-        } else {
-            binding.emptyStateLayout.visibility = View.GONE
-            binding.cardRecyclerView.visibility = View.VISIBLE
+        // 安全地访问 binding，避免 Fragment 销毁后的 NPE
+        _binding?.let { binding ->
+            if (cards.isEmpty()) {
+                binding.emptyStateLayout.visibility = View.VISIBLE
+                binding.cardRecyclerView.visibility = View.GONE
+            } else {
+                binding.emptyStateLayout.visibility = View.GONE
+                binding.cardRecyclerView.visibility = View.VISIBLE
+            }
         }
     }
     
