@@ -24,7 +24,39 @@
             app:titleCentered="true"
             app:menu="@menu/menu_card_list"
             android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
-            app:titleTextColor="?android:textColorPrimary"/>
+            app:titleTextColor="?android:textColorPrimary">
+
+            <LinearLayout
+                android:id="@+id/toolbarSearchLayout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingEnd="16dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/toolbarSearchEditText"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/search_cards"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:textColor="?android:textColorPrimary"
+                    android:textColorHint="@color/text_hint"
+                    android:textSize="18sp" />
+
+                <ImageView
+                    android:id="@+id/clearSearchButton"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/text_hint"
+                    android:visibility="gone"/>
+            </LinearLayout>
+        </com.google.android.material.appbar.MaterialToolbar>
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -47,63 +79,7 @@
                 android:paddingHorizontal="16dp"
                 android:paddingTop="8dp">
 
-                <!-- 大标题 -->
-                <TextView
-                    android:id="@+id/titleText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/title_my_cards"
-                    android:textColor="?android:textColorPrimary"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="16dp"/>
-
-                <!-- 搜索框 -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/searchContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    app:cardBackgroundColor="@color/surface_dark"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_search"
-                            android:contentDescription="@string/search_cards"
-                            app:tint="@color/text_hint"/>
-
-                        <EditText
-                            android:id="@+id/searchEditText"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@null"
-                            android:hint="@string/search_cards"
-                            android:imeOptions="actionSearch"
-                            android:inputType="text"
-                            android:paddingHorizontal="8dp"
-                            android:textColor="?android:textColorPrimary"
-                            android:textColorHint="@color/text_hint"
-                            android:textSize="16sp"/>
-
-                        <ImageView
-                            android:id="@+id/micButton"
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_mic"
-                            android:contentDescription="语音输入"
-                            app:tint="@color/text_hint"/>
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                <!-- 旧搜索框已移除 -->
             </LinearLayout>
 
             <!-- 卡片列表 (移除 FilterChipGroup) -->

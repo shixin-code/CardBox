@@ -18,7 +18,8 @@ import com.freeme.cardbox.databinding.ItemCardBinding
  */
 class CardAdapter(
     private val onCardClick: (Card) -> Unit,
-    private val onCardLongClick: (Card) -> Unit = {}
+    private val onCardLongClick: (Card) -> Unit = {},
+    private val onSelectionChanged: (Int) -> Unit = {}
 ) : ListAdapter<Card, CardAdapter.CardViewHolder>(CardDiffCallback()) {
     
     private var banksMap: Map<Long, Bank> = emptyMap()
@@ -61,9 +62,6 @@ class CardAdapter(
         holder.bind(getItem(position))
     }
     
-    /**
-     * 切换卡片选中状态
-     */
     fun toggleSelection(cardId: Long) {
         if (selectedCards.contains(cardId)) {
             selectedCards.remove(cardId)
@@ -71,6 +69,7 @@ class CardAdapter(
             selectedCards.add(cardId)
         }
         notifyDataSetChanged()
+        onSelectionChanged(selectedCards.size)
     }
     
     /**
@@ -83,6 +82,11 @@ class CardAdapter(
             selectedCards.clear()
         }
         notifyDataSetChanged()
+        onSelectionChanged(selectedCards.size)
+    }
+    
+    private fun Int.dpToPx(context: android.content.Context): Int {
+        return (this * context.resources.displayMetrics.density).toInt()
     }
     
     inner class CardViewHolder(
@@ -133,6 +137,11 @@ class CardAdapter(
                 binding.dragHandle.visibility = View.VISIBLE
                 binding.cardInfoContainer.visibility = View.GONE
                 
+                // 增加边距以适应选择框
+                val params = binding.contentLayout.layoutParams as android.view.ViewGroup.MarginLayoutParams
+                params.marginStart = 16.dpToPx(context)
+                binding.contentLayout.layoutParams = params
+                
                 val isSelected = selectedCards.contains(card.id)
                 if (isSelected) {
                     binding.checkCircle.setBackgroundResource(R.drawable.bg_check_circle_selected)
@@ -147,6 +156,11 @@ class CardAdapter(
                 binding.checkContainer.visibility = View.GONE
                 binding.dragHandle.visibility = View.GONE
                 binding.selectionOverlay.visibility = View.GONE
+                
+                // 恢复边距
+                val params = binding.contentLayout.layoutParams as android.view.ViewGroup.MarginLayoutParams
+                params.marginStart = 0
+                binding.contentLayout.layoutParams = params
                 
                 // 显示状态信息（如有）
                 if (card.cardType == CardType.CREDIT && card.dueDay != null) {

@@ -10,172 +10,194 @@
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- 卡片主信息 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <!-- 银行/卡片图标 -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="56dp"
-                android:layout_height="40dp"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="2dp">
-
-                <ImageView
-                    android:id="@+id/cardBrandIcon"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_credit_card"
-                    app:tint="@color/primary"/>
-            </androidx.cardview.widget.CardView>
-
-            <!-- 卡片名称和卡号 -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/cardNameText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="?android:textColorPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    tools:text="Chase Sapphire Reserve"/>
-
-                <TextView
-                    android:id="@+id/cardNumberText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@color/text_hint"
-                    android:textSize="14sp"
-                    tools:text="•••• 4242"/>
-            </LinearLayout>
-
-            <!-- 卡片类型标签 -->
-            <TextView
-                android:id="@+id/cardTypeBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_credit"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp"
-                android:textAllCaps="true"
-                android:textColor="@color/badge_credit_text_dark"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                tools:text="信用卡"/>
-        </LinearLayout>
-
-        <!-- 卡片附加信息（可选） -->
-        <LinearLayout
-            android:id="@+id/cardInfoContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingTop="12dp"
+        <!-- 编辑模式下的选中图标 -->
+        <FrameLayout
+            android:id="@+id/checkContainer"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             tools:visibility="visible">
 
-            <!-- 状态信息 -->
+            <View
+                android:id="@+id/checkCircle"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/bg_check_circle" />
+
+            <ImageView
+                android:id="@+id/checkIcon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:tint="@color/white"
+                tools:visibility="visible" />
+        </FrameLayout>
+
+        <!-- 卡片内容区域 -->
+        <LinearLayout
+            android:id="@+id/contentLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/dragHandle"
+            app:layout_constraintStart_toEndOf="@+id/checkContainer"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="0dp"
+            tools:layout_marginStart="16dp">
+
+            <!-- 卡片主信息 -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:id="@+id/statusIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:src="@drawable/ic_warning"
-                    android:visibility="gone"
-                    app:tint="@color/error"/>
+                <!-- 银行/卡片图标 -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="56dp"
+                    android:layout_height="40dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp">
 
+                    <ImageView
+                        android:id="@+id/cardBrandIcon"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_credit_card"
+                        app:tint="@color/primary" />
+                </androidx.cardview.widget.CardView>
+
+                <!-- 卡片名称和卡号 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/cardNameText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="?android:textColorPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        tools:text="Chase Sapphire Reserve" />
+
+                    <TextView
+                        android:id="@+id/cardNumberText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/text_hint"
+                        android:textSize="14sp"
+                        tools:text="•••• 4242" />
+                </LinearLayout>
+
+                <!-- 卡片类型标签 -->
                 <TextView
-                    android:id="@+id/statusText"
+                    android:id="@+id/cardTypeBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:textSize="12sp"
-                    tools:text="10月15日 到期还款"
-                    tools:textColor="@color/error"/>
+                    android:background="@drawable/bg_badge_credit"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:textAllCaps="true"
+                    android:textColor="@color/badge_credit_text_dark"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    tools:text="信用卡" />
             </LinearLayout>
 
-            <!-- 箭头 -->
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_chevron_right"
-                app:tint="@color/text_hint"/>
+            <!-- 卡片附加信息（可选） -->
+            <LinearLayout
+                android:id="@+id/cardInfoContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="12dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <!-- 状态信息 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/statusIcon"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:src="@drawable/ic_warning"
+                        android:visibility="gone"
+                        app:tint="@color/error" />
+
+                    <TextView
+                        android:id="@+id/statusText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:textSize="12sp"
+                        tools:text="10月15日 到期还款"
+                        tools:textColor="@color/error" />
+                </LinearLayout>
+
+                <!-- 箭头 -->
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/text_hint" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- 编辑模式下的选中状态 -->
-        <View
-            android:id="@+id/selectionOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/primary"
-            android:alpha="0.1"
-            android:visibility="gone"/>
-    </LinearLayout>
-
-    <!-- 编辑模式下的选中图标 -->
-    <FrameLayout
-        android:id="@+id/checkContainer"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_gravity="start|top"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
-        android:visibility="gone">
-
-        <View
-            android:id="@+id/checkCircle"
+        <!-- 编辑模式下的拖拽手柄 -->
+        <ImageView
+            android:id="@+id/dragHandle"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:background="@drawable/bg_check_circle"/>
-
-        <ImageView
-            android:id="@+id/checkIcon"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_check"
+            android:src="@drawable/ic_drag_handle"
             android:visibility="gone"
-            app:tint="@color/white"/>
-    </FrameLayout>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/text_hint"
+            tools:visibility="visible" />
 
-    <!-- 编辑模式下的拖拽手柄 -->
-    <ImageView
-        android:id="@+id/dragHandle"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_gravity="end|center_vertical"
-        android:layout_marginEnd="16dp"
-        android:src="@drawable/ic_drag_handle"
-        android:visibility="gone"
-        app:tint="@color/text_hint"/>
+        <!-- 编辑模式下的选中状态叠加层 -->
+        <View
+            android:id="@+id/selectionOverlay"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:alpha="0.1"
+            android:background="@color/primary"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.cardview.widget.CardView>

@@ -21,10 +21,13 @@ import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.data.repository.BankRepository
 import com.freeme.cardbox.data.repository.CardRepository
 import com.freeme.cardbox.databinding.FragmentCardListBinding
+import androidx.core.content.ContextCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import android.view.inputmethod.InputMethodManager
+import android.content.Context
 
 /**
  * 卡片列表页面
@@ -39,6 +42,7 @@ class CardListFragment : Fragment() {
     private lateinit var bankRepository: BankRepository
     
     private var searchQuery: String = ""
+    private var isSearchMode = false
     
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -71,14 +75,25 @@ class CardListFragment : Fragment() {
 
     private fun setupToolbar() {
         binding.toolbar.setNavigationOnClickListener {
-            // TODO: 打开侧边栏 (需要实现 DrawerLayout 或 BottomSheet)
-            Toast.makeText(requireContext(), "菜单功能将在侧边栏实现", Toast.LENGTH_SHORT).show()
+            if (isSearchMode) {
+                exitSearchMode()
+            } else if (cardAdapter.isEditMode) {
+                exitEditMode()
+            } else {
+                // TODO: 打开侧边栏 (需要实现 DrawerLayout 或 BottomSheet)
+                Toast.makeText(requireContext(), "菜单功能将在侧边栏实现", Toast.LENGTH_SHORT).show()
+            }
         }
         
         binding.toolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.action_edit_list -> {
-                    enterEditMode()
+                R.id.action_search -> {
+                    enterSearchMode()
+                    true
+                }
+                R.id.action_select_all -> {
+                    val allSelected = cardAdapter.selectedCards.size == cardAdapter.currentList.size
+                    cardAdapter.selectAll(!allSelected)
                     true
                 }
                 else -> false
@@ -98,6 +113,11 @@ class CardListFragment : Fragment() {
             onCardLongClick = { _ ->
                 // 长按进入编辑模式
                 enterEditMode()
+            },
+            onSelectionChanged = { count ->
+                if (cardAdapter.isEditMode) {
+                    binding.toolbar.title = "已选择 $count 项"
+                }
             }
         )
         
@@ -108,14 +128,53 @@ class CardListFragment : Fragment() {
     }
     
     private fun setupSearch() {
-        binding.searchEditText.addTextChangedListener(object : TextWatcher {
+        binding.toolbarSearchEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 searchQuery = s?.toString() ?: ""
+                binding.clearSearchButton.visibility = if (searchQuery.isNotEmpty()) View.VISIBLE else View.GONE
                 filterCards()
             }
         })
+        
+        binding.clearSearchButton.setOnClickListener {
+            binding.toolbarSearchEditText.setText("")
+        }
+    }
+    
+    private fun enterSearchMode() {
+        isSearchMode = true
+        binding.toolbarSearchLayout.visibility = View.VISIBLE
+        binding.toolbar.title = null
+        binding.toolbar.navigationIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_arrow_back)
+        binding.toolbar.menu.clear()
+        
+        binding.toolbarSearchEditText.requestFocus()
+        showKeyboard(binding.toolbarSearchEditText)
+    }
+    
+    private fun exitSearchMode() {
+        isSearchMode = false
+        binding.toolbarSearchLayout.visibility = View.GONE
+        binding.toolbar.title = getString(R.string.title_my_cards)
+        binding.toolbar.navigationIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_menu)
+        binding.toolbar.inflateMenu(R.menu.menu_card_list)
+        
+        binding.toolbarSearchEditText.setText("")
+        hideKeyboard(binding.toolbarSearchEditText)
+        searchQuery = ""
+        filterCards()
+    }
+    
+    private fun showKeyboard(view: View) {
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+    }
+    
+    private fun hideKeyboard(view: View) {
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(view.windowToken, 0)
     }
     
     private fun setupFab() {
@@ -169,13 +228,34 @@ class CardListFragment : Fragment() {
         cardAdapter.isEditMode = true
         binding.editModeBottomBar.visibility = View.VISIBLE
         binding.addFab.visibility = View.GONE
-        // 编辑模式下可以隐藏 Toolbar 或者改变 Toolbar 状态，这里暂时保持
+        
+        // 更新 AppBar 状态
+        binding.toolbar.title = "已选择 0 项"
+        binding.toolbar.navigationIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_close)
+        binding.toolbar.menu.clear()
+        binding.toolbar.inflateMenu(R.menu.menu_card_list_selection)
+        
+        // 如果正在搜索，退出搜索
+        if (isSearchMode) {
+            isSearchMode = false
+            binding.toolbarSearchLayout.visibility = View.GONE
+            binding.toolbarSearchEditText.setText("")
+            hideKeyboard(binding.toolbarSearchEditText)
+            searchQuery = ""
+            filterCards()
+        }
     }
     
     fun exitEditMode() {
         cardAdapter.isEditMode = false
         binding.editModeBottomBar.visibility = View.GONE
         binding.addFab.visibility = View.VISIBLE
+        
+        // 恢复 AppBar 状态
+        binding.toolbar.title = getString(R.string.title_my_cards)
+        binding.toolbar.navigationIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_menu)
+        binding.toolbar.menu.clear()
+        binding.toolbar.inflateMenu(R.menu.menu_card_list)
     }
     
     private fun showDeleteConfirmDialog(cardIds: List<Long>) {
