@@ -1,46 +1,119 @@
 <resources>
-    <string name="app_name">CardBox</string>
-    <string name="action_settings">Settings</string>
-    <!-- Strings used for fragments for navigation -->
-    <string name="first_fragment_label">First Fragment</string>
-    <string name="second_fragment_label">Second Fragment</string>
-    <string name="next">Next</string>
-    <string name="previous">Previous</string>
-
-    <string name="lorem_ipsum">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris
-        volutpat, dolor id interdum ullamcorper, risus dolor egestas lectus, sit amet mattis purus
-        dui nec risus. Maecenas non sodales nisi, vel dictum dolor. Class aptent taciti sociosqu ad
-        litora torquent per conubia nostra, per inceptos himenaeos. Suspendisse blandit eleifend
-        diam, vel rutrum tellus vulputate quis. Aliquam eget libero aliquet, imperdiet nisl a,
-        ornare ex. Sed rhoncus est ut libero porta lobortis. Fusce in dictum tellus.\n\n
-        Suspendisse interdum ornare ante. Aliquam nec cursus lorem. Morbi id magna felis. Vivamus
-        egestas, est a condimentum egestas, turpis nisl iaculis ipsum, in dictum tellus dolor sed
-        neque. Morbi tellus erat, dapibus ut sem a, iaculis tincidunt dui. Interdum et malesuada
-        fames ac ante ipsum primis in faucibus. Curabitur et eros porttitor, ultricies urna vitae,
-        molestie nibh. Phasellus at commodo eros, non aliquet metus. Sed maximus nisl nec dolor
-        bibendum, vel congue leo egestas.\n\n
-        Sed interdum tortor nibh, in sagittis risus mollis quis. Curabitur mi odio, condimentum sit
-        amet auctor at, mollis non turpis. Nullam pretium libero vestibulum, finibus orci vel,
-        molestie quam. Fusce blandit tincidunt nulla, quis sollicitudin libero facilisis et. Integer
-        interdum nunc ligula, et fermentum metus hendrerit id. Vestibulum lectus felis, dictum at
-        lacinia sit amet, tristique id quam. Cras eu consequat dui. Suspendisse sodales nunc ligula,
-        in lobortis sem porta sed. Integer id ultrices magna, in luctus elit. Sed a pellentesque
-        est.\n\n
-        Aenean nunc velit, lacinia sed dolor sed, ultrices viverra nulla. Etiam a venenatis nibh.
-        Morbi laoreet, tortor sed facilisis varius, nibh orci rhoncus nulla, id elementum leo dui
-        non lorem. Nam mollis ipsum quis auctor varius. Quisque elementum eu libero sed commodo. In
-        eros nisl, imperdiet vel imperdiet et, scelerisque a mauris. Pellentesque varius ex nunc,
-        quis imperdiet eros placerat ac. Duis finibus orci et est auctor tincidunt. Sed non viverra
-        ipsum. Nunc quis augue egestas, cursus lorem at, molestie sem. Morbi a consectetur ipsum, a
-        placerat diam. Etiam vulputate dignissim convallis. Integer faucibus mauris sit amet finibus
-        convallis.\n\n
-        Phasellus in aliquet mi. Pellentesque habitant morbi tristique senectus et netus et
-        malesuada fames ac turpis egestas. In volutpat arcu ut felis sagittis, in finibus massa
-        gravida. Pellentesque id tellus orci. Integer dictum, lorem sed efficitur ullamcorper,
-        libero justo consectetur ipsum, in mollis nisl ex sed nisl. Donec maximus ullamcorper
-        sodales. Praesent bibendum rhoncus tellus nec feugiat. In a ornare nulla. Donec rhoncus
-        libero vel nunc consequat, quis tincidunt nisl eleifend. Cras bibendum enim a justo luctus
-        vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
-    </string>
+    <string name="app_name">卡包</string>
+    
+    <!-- Navigation -->
+    <string name="first_fragment_label">卡片列表</string>
+    <string name="second_fragment_label">卡片详情</string>
+    <string name="title_my_cards">我的卡片</string>
+    <string name="title_card_detail">卡片详情</string>
+    <string name="title_credit_card_detail">信用卡详情</string>
+    <string name="title_debit_card_detail">储蓄卡详情</string>
+    <string name="title_add_card">添加卡片</string>
+    <string name="title_scan_card">扫描新卡</string>
+    <string name="title_settings">设置</string>
+    
+    <!-- Auth Screen -->
+    <string name="auth_title">解锁您的卡包</string>
+    <string name="auth_subtitle">请验证指纹以继续</string>
+    <string name="auth_fingerprint_ready">指纹感应已开启</string>
+    <string name="auth_use_password">使用密码验证</string>
+    <string name="auth_login_problem">登录遇到问题？</string>
+    <string name="auth_biometric_prompt_title">身份验证</string>
+    <string name="auth_biometric_prompt_subtitle">请验证您的身份以访问卡包</string>
+    <string name="auth_biometric_prompt_negative">使用密码</string>
+    
+    <!-- Card List Screen -->
+    <string name="search_cards">搜索卡片</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_personal">个人</string>
+    <string name="filter_work">工作</string>
+    <string name="edit">编辑</string>
+    <string name="done">完成</string>
+    <string name="delete">删除</string>
+    <string name="move_to_tag">移动到标签</string>
+    
+    <!-- Drawer Menu -->
+    <string name="drawer_title">我的金库</string>
+    <string name="drawer_subtitle">安全加密保护中</string>
+    <string name="drawer_section_banks">银行</string>
+    <string name="drawer_section_tags">标签</string>
+    <string name="tag_personal_cards">个人卡片</string>
+    <string name="tag_work">商务工作</string>
+    <string name="tag_shopping">日常购物</string>
+    
+    <!-- Card Types -->
+    <string name="card_type_credit">信用卡</string>
+    <string name="card_type_debit">储蓄卡</string>
+    
+    <!-- Card Detail Screen -->
+    <string name="label_card_name">卡片名称</string>
+    <string name="label_bank">所属银行</string>
+    <string name="label_card_number">卡号</string>
+    <string name="label_expiry_date">有效期</string>
+    <string name="label_cvv">CVV</string>
+    <string name="label_holder_name">持卡人姓名</string>
+    <string name="label_card_sensitive_info">卡片敏感信息</string>
+    <string name="label_billing_settings">账务设置</string>
+    <string name="label_credit_limit">信用额度</string>
+    <string name="label_billing_day">账单日</string>
+    <string name="label_due_day">还款截止日</string>
+    <string name="label_card_tags">卡片标签</string>
+    <string name="format_billing_day">每月%d日</string>
+    <string name="format_card_number_mask">•••• %s</string>
+    <string name="format_cvv_hidden">•••</string>
+    <string name="delete_card">删除卡片</string>
+    
+    <!-- Card Status -->
+    <string name="status_due_date">%s 到期还款</string>
+    <string name="status_balance">可用余额: %s</string>
+    <string name="status_auto_pay_enabled">已启用自动还款</string>
+    
+    <!-- Add Card Screen -->
+    <string name="add_credit_card">添加信用卡</string>
+    <string name="add_debit_card">添加储蓄卡</string>
+    <string name="hint_card_name">请输入卡片名称</string>
+    <string name="hint_card_number">请输入卡号</string>
+    <string name="hint_expiry_date">MM/YY</string>
+    <string name="hint_cvv">CVV</string>
+    <string name="hint_holder_name">请输入持卡人姓名</string>
+    <string name="hint_credit_limit">请输入信用额度</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    
+    <!-- Scan Card Screen -->
+    <string name="scan_recognizing">正在识别...</string>
+    <string name="scan_hint">请将卡片置于框内</string>
+    <string name="scan_manual_input">手动输入</string>
+    <string name="scan_manual_input_desc">直接输入卡号</string>
+    <string name="scan_from_gallery">从相册选择</string>
+    <string name="scan_from_gallery_desc">上传卡片照片</string>
+    
+    <!-- Actions -->
+    <string name="action_copy">复制</string>
+    <string name="action_show">显示</string>
+    <string name="action_hide">隐藏</string>
+    <string name="action_settings">设置</string>
+    
+    <!-- Messages -->
+    <string name="msg_copied_to_clipboard">已复制到剪贴板</string>
+    <string name="msg_card_saved">卡片已保存</string>
+    <string name="msg_card_deleted">卡片已删除</string>
+    <string name="msg_scan_failed">扫描失败，请重试</string>
+    
+    <!-- Banks (Sample) -->
+    <string name="bank_cmb">招商银行</string>
+    <string name="bank_icbc">工商银行</string>
+    <string name="bank_ccb">建设银行</string>
+    <string name="bank_abc">农业银行</string>
+    <string name="bank_boc">中国银行</string>
+    
+    <!-- Accessibility -->
+    <string name="cd_card_icon">卡片图标</string>
+    <string name="cd_bank_icon">银行图标</string>
+    <string name="cd_copy_button">复制</string>
+    <string name="cd_show_cvv">显示CVV</string>
+    <string name="cd_add_card">添加卡片</string>
+    <string name="cd_open_drawer">打开菜单</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_flash_light">闪光灯</string>
 </resources>

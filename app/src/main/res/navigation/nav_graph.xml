@@ -3,26 +3,97 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/FirstFragment">
+    app:startDestination="@id/cardListFragment">
 
+    <!-- 卡片列表 -->
     <fragment
-        android:id="@+id/FirstFragment"
-        android:name="com.freeme.cardbox.FirstFragment"
-        android:label="@string/first_fragment_label"
-        tools:layout="@layout/fragment_first">
+        android:id="@+id/cardListFragment"
+        android:name="com.freeme.cardbox.ui.card.CardListFragment"
+        android:label="@string/app_name"
+        tools:layout="@layout/fragment_card_list">
 
         <action
-            android:id="@+id/action_FirstFragment_to_SecondFragment"
-            app:destination="@id/SecondFragment" />
-    </fragment>
-    <fragment
-        android:id="@+id/SecondFragment"
-        android:name="com.freeme.cardbox.SecondFragment"
-        android:label="@string/second_fragment_label"
-        tools:layout="@layout/fragment_second">
+            android:id="@+id/action_cardList_to_cardDetail"
+            app:destination="@id/cardDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right"/>
 
         <action
-            android:id="@+id/action_SecondFragment_to_FirstFragment"
-            app:destination="@id/FirstFragment" />
+            android:id="@+id/action_cardList_to_addCard"
+            app:destination="@id/addCardFragment"
+            app:enterAnim="@anim/slide_in_bottom"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out_bottom"/>
     </fragment>
+
+    <!-- 卡片详情 -->
+    <fragment
+        android:id="@+id/cardDetailFragment"
+        android:name="com.freeme.cardbox.ui.card.CardDetailFragment"
+        android:label=""
+        tools:layout="@layout/fragment_card_detail">
+
+        <argument
+            android:name="cardId"
+            app:argType="long"/>
+
+        <action
+            android:id="@+id/action_cardDetail_to_addCard"
+            app:destination="@id/addCardFragment"
+            app:enterAnim="@anim/slide_in_bottom"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out_bottom"/>
+
+        <action
+            android:id="@+id/action_cardDetail_to_scanCard"
+            app:destination="@id/scanCardFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right"/>
+    </fragment>
+
+    <!-- 添加/编辑卡片 -->
+    <fragment
+        android:id="@+id/addCardFragment"
+        android:name="com.freeme.cardbox.ui.card.AddCardFragment"
+        android:label=""
+        tools:layout="@layout/fragment_add_card">
+
+        <argument
+            android:name="cardId"
+            app:argType="long"
+            android:defaultValue="0L"/>
+
+        <argument
+            android:name="cardType"
+            app:argType="string"
+            app:nullable="true"/>
+
+        <action
+            android:id="@+id/action_addCard_to_scanCard"
+            app:destination="@id/scanCardFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right"/>
+    </fragment>
+
+    <!-- 扫描卡片 -->
+    <fragment
+        android:id="@+id/scanCardFragment"
+        android:name="com.freeme.cardbox.ui.scan.ScanCardFragment"
+        android:label=""
+        tools:layout="@layout/fragment_scan_card">
+
+        <argument
+            android:name="cardId"
+            app:argType="long"
+            android:defaultValue="0L"/>
+    </fragment>
+
 </navigation>

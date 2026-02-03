@@ -1,5 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Base Colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    
+    <!-- Primary Colors -->
+    <color name="primary">#137FEC</color>
+    <color name="primary_dark">#0D5BA8</color>
+    <color name="primary_light">#4FA3F7</color>
+    <color name="on_primary">#FFFFFF</color>
+    
+    <!-- Background Colors -->
+    <color name="background_light">#F6F7F8</color>
+    <color name="background_dark">#101922</color>
+    
+    <!-- Surface Colors -->
+    <color name="surface_light">#FFFFFF</color>
+    <color name="surface_dark">#233648</color>
+    <color name="surface_dark_elevated">#2A4055</color>
+    
+    <!-- Drawer Colors -->
+    <color name="drawer_dark">#1A2530</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary_light">#111418</color>
+    <color name="text_primary_dark">#FFFFFF</color>
+    <color name="text_secondary_light">#637588</color>
+    <color name="text_secondary_dark">#92ADC9</color>
+    <color name="text_hint">#92ADC9</color>
+    
+    <!-- Card Type Colors -->
+    <color name="card_credit_bg_start">#3B82F6</color>
+    <color name="card_credit_bg_end">#1E40AF</color>
+    <color name="card_debit_bg_start">#10B981</color>
+    <color name="card_debit_bg_end">#047857</color>
+    
+    <!-- Badge Colors -->
+    <color name="badge_credit_bg">#EEF2FF</color>
+    <color name="badge_credit_text">#4338CA</color>
+    <color name="badge_credit_bg_dark">#3730A3</color>
+    <color name="badge_credit_text_dark">#C7D2FE</color>
+    
+    <color name="badge_debit_bg">#D1FAE5</color>
+    <color name="badge_debit_text">#047857</color>
+    <color name="badge_debit_bg_dark">#064E3B</color>
+    <color name="badge_debit_text_dark">#6EE7B7</color>
+    
+    <!-- Status Colors -->
+    <color name="error">#EF4444</color>
+    <color name="warning">#F97316</color>
+    <color name="success">#22C55E</color>
+    
+    <!-- Divider -->
+    <color name="divider_light">#E5E7EB</color>
+    <color name="divider_dark">#324D67</color>
+    
+    <!-- Overlay -->
+    <color name="overlay_dark">#99000000</color>
+    <color name="scan_corner">#137FEC</color>
 </resources>
