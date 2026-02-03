@@ -23,6 +23,7 @@ import com.freeme.cardbox.data.repository.BankRepository
 import com.freeme.cardbox.data.repository.CardRepository
 import com.freeme.cardbox.databinding.FragmentAddCardBinding
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -78,6 +79,7 @@ class AddCardFragment : Fragment() {
         binding.billingSettingsContainer.isVisible = cardType == CardType.CREDIT
         
         // 如果是编辑模式，加载现有数据
+        setupDeleteButton()
         cardId?.let { loadExistingCard(it) }
     }
     
@@ -234,6 +236,9 @@ class AddCardFragment : Fragment() {
         binding.cvvInput.setText(card.cvv)
         binding.holderNameInput.setText(card.holderName)
         
+        // 设置卡片预览
+        updateCardPreview(card)
+        
         // 设置银行
         card.bankId?.let { bankId ->
             val bank = banks.find { it.id == bankId }
@@ -260,6 +265,36 @@ class AddCardFragment : Fragment() {
         selectedTags.clear()
         selectedTags.addAll(card.tags)
         setupTagChips()
+    }
+    
+    private fun updateCardPreview(card: Card) {
+        // 隐藏扫描提示，显示预览内容
+        binding.scanHint.visibility = View.GONE
+        binding.previewContentGroup.visibility = View.VISIBLE
+        
+        // 设置卡号（格式化显示）
+        binding.previewCardNumber.text = formatCardNumberForPreview(card.cardNumber)
+        
+        // 设置持卡人姓名
+        binding.previewHolderName.text = card.holderName.uppercase()
+        
+        // 设置有效期
+        binding.previewExpiry.text = card.expiryDate
+        
+        // 设置卡片品牌 Logo
+        when (card.cardBrand) {
+            CardBrand.VISA -> binding.cardBrandLogo.setImageResource(R.drawable.ic_visa_logo)
+            CardBrand.MASTERCARD -> binding.cardBrandLogo.setImageResource(R.drawable.ic_mastercard_logo)
+            CardBrand.UNIONPAY -> binding.cardBrandLogo.setImageResource(R.drawable.ic_unionpay_logo)
+            else -> binding.cardBrandLogo.setImageResource(R.drawable.ic_credit_card)
+        }
+    }
+    
+    private fun formatCardNumberForPreview(cardNumber: String): String {
+        if (cardNumber.length < 4) return cardNumber
+        val first4 = cardNumber.take(4)
+        val last4 = cardNumber.takeLast(4)
+        return "$first4  ••••  ••••  $last4"
     }
     
     private fun saveCard() {
@@ -342,6 +377,38 @@ class AddCardFragment : Fragment() {
             cardNumber.startsWith("6011") || cardNumber.startsWith("65") -> CardBrand.DISCOVER
             else -> CardBrand.OTHER
         }
+    }
+    
+    private fun setupDeleteButton() {
+        if (cardId != null) {
+            binding.deleteButton.visibility = View.VISIBLE
+            binding.deleteButton.setOnClickListener {
+                showDeleteConfirmDialog()
+            }
+        } else {
+            binding.deleteButton.visibility = View.GONE
+        }
+    }
+
+    private fun showDeleteConfirmDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("删除卡片")
+            .setMessage("确定要删除这张卡片吗？此操作不可撤销。")
+            .setPositiveButton("删除") { _, _ ->
+                lifecycleScope.launch {
+                    cardId?.let { cardRepository.deleteById(it) }
+                    // Navigate back twice (to list) or just up? 
+                    // Since we are in Edit (AddCardFragment), Up goes to Detail.
+                    // But Detail will fail if card is gone? No, Detail observes flow.
+                    // If card is deleted, Detail should probably exit.
+                    // Or we navigate to CardList.
+                    // Easier: Pop to CardList.
+                    findNavController().popBackStack(R.id.cardListFragment, false)
+                    Toast.makeText(requireContext(), R.string.msg_card_deleted, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
     
     override fun onDestroyView() {

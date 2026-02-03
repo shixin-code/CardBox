@@ -62,12 +62,12 @@ class CardDetailFragment : Fragment() {
         bankRepository = BankRepository(database.bankDao())
         
         setupToolbar()
-        setupDeleteButton()
+
         observeCard()
     }
     
     private fun setupToolbar() {
-        binding.toolbar.title = getString(R.string.title_card_detail)
+        // binding.toolbar.title = getString(R.string.title_card_detail) // Moved to displayCard
         binding.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }
@@ -83,11 +83,7 @@ class CardDetailFragment : Fragment() {
         }
     }
     
-    private fun setupDeleteButton() {
-        binding.deleteButton.setOnClickListener {
-            showDeleteConfirmDialog()
-        }
-    }
+
     
     private fun observeCard() {
         lifecycleScope.launch {
@@ -101,8 +97,15 @@ class CardDetailFragment : Fragment() {
     }
     
     private fun displayCard(card: Card) {
+        // 设置标题
+        binding.toolbar.title = if (card.cardType == CardType.CREDIT) {
+            getString(R.string.title_credit_card_detail)
+        } else {
+            getString(R.string.title_debit_card_detail)
+        }
+
         // 设置卡片预览
-        binding.previewCardNumber.text = formatCardNumber(card.cardNumber)
+        binding.previewCardNumber.text = formatCardNumberForPreview(card.cardNumber)
         binding.previewExpiryDate.text = card.expiryDate
         binding.previewHolderName.text = card.holderName.uppercase()
         
@@ -131,21 +134,15 @@ class CardDetailFragment : Fragment() {
             card.cardNumber
         )
         
-        // 设置有效期（可复制）
-        setupCopyableRow(
+        // 设置有效期（只读，无按钮）
+        setDetailRow(
             binding.expiryRow.root,
             getString(R.string.label_expiry_date),
-            card.expiryDate,
             card.expiryDate
         )
         
-        // 设置 CVV（可复制）
-        setupCopyableRow(
-            binding.cvvRow.root,
-            getString(R.string.label_cvv),
-            "•••",  // 默认隐藏显示
-            card.cvv
-        )
+        // 设置 CVV（显示/隐藏切换）
+        setupCvvToggle(card.cvv)
         
         // 设置持卡人姓名（可复制）
         setupCopyableRow(
@@ -159,8 +156,7 @@ class CardDetailFragment : Fragment() {
         if (card.cardType == CardType.CREDIT) {
             binding.billingSettingsTitle.isVisible = true
             binding.creditLimitRow.root.isVisible = true
-            binding.billingDayRow.root.isVisible = true
-            binding.dueDayRow.root.isVisible = true
+            binding.billingDaysRow.isVisible = true
             
             setDetailRow(
                 binding.creditLimitRow.root,
@@ -180,8 +176,7 @@ class CardDetailFragment : Fragment() {
         } else {
             binding.billingSettingsTitle.isVisible = false
             binding.creditLimitRow.root.isVisible = false
-            binding.billingDayRow.root.isVisible = false
-            binding.dueDayRow.root.isVisible = false
+            binding.billingDaysRow.isVisible = false
         }
         
         // 设置标签
@@ -197,7 +192,10 @@ class CardDetailFragment : Fragment() {
         
         // 点击卡片预览进入扫描页面
         binding.cardPreviewContainer.setOnClickListener {
-            navigateToScan()
+            val bundle = Bundle().apply {
+                putLong("cardId", cardId)
+            }
+            findNavController().navigate(R.id.action_cardDetail_to_scanCard, bundle)
         }
     }
     
@@ -214,6 +212,30 @@ class CardDetailFragment : Fragment() {
         }
     }
     
+    private var isCvvVisible = false
+    
+    private fun setupCvvToggle(cvv: String) {
+        val row = binding.cvvRow.root
+        row.findViewById<TextView>(R.id.labelText)?.text = getString(R.string.label_cvv)
+        val valueText = row.findViewById<TextView>(R.id.valueText)
+        val toggleButton = row.findViewById<ImageButton>(R.id.toggleButton)
+        
+        // 默认隐藏CVV
+        valueText?.text = "•••"
+        isCvvVisible = false
+        
+        toggleButton?.setOnClickListener {
+            isCvvVisible = !isCvvVisible
+            if (isCvvVisible) {
+                valueText?.text = cvv
+                toggleButton.setImageResource(R.drawable.ic_visibility_off)
+            } else {
+                valueText?.text = "•••"
+                toggleButton.setImageResource(R.drawable.ic_visibility)
+            }
+        }
+    }
+    
     private fun copyToClipboard(label: String, value: String) {
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText(label, value)
@@ -224,6 +246,13 @@ class CardDetailFragment : Fragment() {
     private fun formatCardNumber(cardNumber: String): String {
         return cardNumber.chunked(4).joinToString(" ")
     }
+
+    private fun formatCardNumberForPreview(cardNumber: String): String {
+        if (cardNumber.length < 4) return cardNumber
+        val first4 = cardNumber.take(4)
+        val last4 = cardNumber.takeLast(4)
+        return "$first4  ••••  ••••  $last4"
+    }
     
     private fun navigateToEdit() {
         val bundle = Bundle().apply {
@@ -233,26 +262,7 @@ class CardDetailFragment : Fragment() {
         findNavController().navigate(R.id.action_cardDetail_to_addCard, bundle)
     }
     
-    private fun navigateToScan() {
-        val bundle = Bundle().apply {
-            putLong("cardId", cardId)
-        }
-        findNavController().navigate(R.id.action_cardDetail_to_scanCard, bundle)
-    }
     
-    private fun showDeleteConfirmDialog() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("删除卡片")
-            .setMessage("确定要删除这张卡片吗？此操作不可撤销。")
-            .setPositiveButton("删除") { _, _ ->
-                lifecycleScope.launch {
-                    cardRepository.deleteById(cardId)
-                    findNavController().navigateUp()
-                }
-            }
-            .setNegativeButton("取消", null)
-            .show()
-    }
     
     override fun onDestroyView() {
         super.onDestroyView()

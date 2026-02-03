@@ -50,13 +50,14 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/cardPreview"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/bg_card_preview"
-                    app:layout_constraintDimensionRatio="1.586:1"
-                    android:padding="20dp">
+                    android:minHeight="200dp"
+                    android:padding="24dp">
 
-                    <!-- 扫描提示 -->
+                    <!-- 扫描提示（仅新增模式显示） -->
                     <LinearLayout
+                        android:id="@+id/scanHint"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
@@ -70,7 +71,8 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:src="@drawable/ic_photo_camera"
-                            app:tint="#80FFFFFF"/>
+                            app:tint="#80FFFFFF"
+                            android:contentDescription="扫描"/>
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -81,35 +83,75 @@
                             android:textSize="14sp"/>
                     </LinearLayout>
 
+                    <!-- 卡片预览内容（编辑模式显示） -->
+                    <androidx.constraintlayout.widget.Group
+                        android:id="@+id/previewContentGroup"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        app:constraint_referenced_ids="cardChip,contactlessIcon,cardBrandLogo,previewCardNumber,previewHolderLabel,previewHolderName,previewExpiryLabel,previewExpiry"/>
+
+                    <!-- 卡片芯片 -->
+                    <View
+                        android:id="@+id/cardChip"
+                        android:layout_width="48dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_card_chip"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginTop="8dp"/>
+
+                    <!-- 非接触式支付图标 -->
+                    <ImageView
+                        android:id="@+id/contactlessIcon"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_contactless_payment"
+                        app:tint="#80FFFFFF"
+                        app:layout_constraintEnd_toStartOf="@id/cardBrandLogo"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="@id/cardBrandLogo"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="Contactless"/>
+
+                    <!-- 卡片品牌 Logo -->
+                    <ImageView
+                        android:id="@+id/cardBrandLogo"
+                        android:layout_width="64dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_visa_logo"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:contentDescription="卡片品牌"/>
+
                     <!-- 卡号预览 -->
                     <TextView
                         android:id="@+id/previewCardNumber"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
-                        android:letterSpacing="0.1"
+                        android:letterSpacing="0.15"
                         android:textColor="@color/white"
-                        android:textSize="22sp"
-                        android:textStyle="bold"
-                        android:visibility="gone"
-                        app:layout_constraintBottom_toTopOf="@id/previewExpiry"
+                        android:textSize="26sp"
+                        android:textStyle="normal"
                         app:layout_constraintStart_toStartOf="parent"
-                        tools:text="4242 4242 4242 4242"
-                        tools:visibility="visible"/>
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/cardChip"
+                        app:layout_constraintBottom_toTopOf="@id/previewHolderLabel"
+                        app:layout_constraintHorizontal_bias="0.0"
+                        tools:text="4242  ••••  ••••  9821"/>
 
-                    <!-- 有效期预览 -->
+                    <!-- 持卡人标签 -->
                     <TextView
-                        android:id="@+id/previewExpiry"
+                        android:id="@+id/previewHolderLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:visibility="gone"
+                        android:text="持卡人"
+                        android:textColor="#80FFFFFF"
+                        android:textSize="10sp"
                         app:layout_constraintBottom_toTopOf="@id/previewHolderName"
                         app:layout_constraintStart_toStartOf="parent"
-                        tools:text="12/28"
-                        tools:visibility="visible"/>
+                        android:layout_marginBottom="4dp"/>
 
                     <!-- 持卡人预览 -->
                     <TextView
@@ -119,11 +161,36 @@
                         android:textAllCaps="true"
                         android:textColor="@color/white"
                         android:textSize="14sp"
-                        android:visibility="gone"
+                        android:textStyle="bold"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        tools:text="ZHANG SAN"
-                        tools:visibility="visible"/>
+                        tools:text="ZHANG SAN"/>
+
+                    <!-- 有效期标签 -->
+                    <TextView
+                        android:id="@+id/previewExpiryLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="有效期"
+                        android:textColor="#80FFFFFF"
+                        android:textSize="10sp"
+                        app:layout_constraintBottom_toTopOf="@id/previewExpiry"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginBottom="4dp"/>
+
+                    <!-- 有效期预览 -->
+                    <TextView
+                        android:id="@+id/previewExpiry"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        tools:text="12/28"/>
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>
 
@@ -200,7 +267,8 @@
                             android:id="@+id/expiryInput"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="number"
+                            android:inputType="text"
+                            android:digits="0123456789/"
                             android:maxLength="5"/>
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -379,6 +447,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="32dp"/>
+
+                <!-- 删除按钮（仅编辑模式显示） -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/deleteButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:text="@string/delete_card"
+                    android:textColor="@color/error"
+                    android:visibility="gone"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_delete"
+                    app:iconTint="@color/error"
+                    app:strokeColor="@color/error"/>
 
             </LinearLayout>
         </LinearLayout>
