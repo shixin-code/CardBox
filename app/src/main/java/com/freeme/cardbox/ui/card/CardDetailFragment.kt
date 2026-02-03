@@ -154,9 +154,7 @@ class CardDetailFragment : Fragment() {
         
         // 信用卡专属设置
         if (card.cardType == CardType.CREDIT) {
-            binding.billingSettingsTitle.isVisible = true
-            binding.creditLimitRow.root.isVisible = true
-            binding.billingDaysRow.isVisible = true
+            binding.billingSettingsCard.isVisible = true
             
             setDetailRow(
                 binding.creditLimitRow.root,
@@ -174,9 +172,7 @@ class CardDetailFragment : Fragment() {
                 card.dueDay?.let { getString(R.string.format_billing_day, it) } ?: "未设置"
             )
         } else {
-            binding.billingSettingsTitle.isVisible = false
-            binding.creditLimitRow.root.isVisible = false
-            binding.billingDaysRow.isVisible = false
+            binding.billingSettingsCard.isVisible = false
         }
         
         // 设置标签
@@ -251,7 +247,7 @@ class CardDetailFragment : Fragment() {
         if (cardNumber.length < 4) return cardNumber
         val first4 = cardNumber.take(4)
         val last4 = cardNumber.takeLast(4)
-        return "$first4  ••••  ••••  $last4"
+        return "$first4 •••• •••• $last4"
     }
     
     private fun navigateToEdit() {

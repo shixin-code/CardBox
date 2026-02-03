@@ -97,7 +97,7 @@
                         android:fontFamily="monospace"
                         android:letterSpacing="0.15"
                         android:textColor="@color/white"
-                        android:textSize="26sp"
+                        android:textSize="18sp"
                         android:textStyle="normal"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -159,139 +159,228 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- 卡片信息区域 -->
-            <LinearLayout
+            <!-- 基本信息卡片 -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:orientation="vertical">
+                android:layout_marginTop="16dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp">
 
-                <!-- 卡片名称 -->
-                <include
-                    android:id="@+id/cardNameRow"
-                    layout="@layout/item_detail_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-
-                <!-- 所属银行 -->
-                <include
-                    android:id="@+id/bankRow"
-                    layout="@layout/item_detail_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-
-                <!-- 分隔标题：敏感信息 -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
-                    android:text="@string/label_card_sensitive_info"
-                    android:textAllCaps="true"
-                    android:textColor="@color/text_hint"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
-
-                <!-- 卡号 -->
-                <include
-                    android:id="@+id/cardNumberRow"
-                    layout="@layout/item_detail_row_copyable"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-
-                <!-- 有效期和CVV（同一行） -->
                 <LinearLayout
-                    android:id="@+id/expiryAndCvvRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
+                    <!-- 卡片名称 -->
                     <include
-                        android:id="@+id/expiryRow"
+                        android:id="@+id/cardNameRow"
                         layout="@layout/item_detail_row"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"/>
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
 
+                    <!-- 分隔线 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/divider"
+                        android:layout_marginVertical="8dp"/>
+
+                    <!-- 所属银行 -->
                     <include
-                        android:id="@+id/cvvRow"
-                        layout="@layout/item_detail_row_toggle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"/>
+                        android:id="@+id/bankRow"
+                        layout="@layout/item_detail_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
+
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <!-- 持卡人姓名 -->
-                <include
-                    android:id="@+id/holderNameRow"
-                    layout="@layout/item_detail_row_copyable"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+            <!-- 敏感信息卡片 -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp">
 
-                <!-- 分隔标题：账务设置（仅信用卡） -->
-                <TextView
-                    android:id="@+id/billingSettingsTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
-                    android:text="@string/label_billing_settings"
-                    android:textAllCaps="true"
-                    android:textColor="@color/text_hint"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
-
-                <!-- 信用额度 -->
-                <include
-                    android:id="@+id/creditLimitRow"
-                    layout="@layout/item_detail_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-
-                <!-- 账单日和还款日（同一行） -->
                 <LinearLayout
-                    android:id="@+id/billingDaysRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                    <include
-                        android:id="@+id/billingDayRow"
-                        layout="@layout/item_detail_row"
-                        android:layout_width="0dp"
+                    <!-- 区域标题 -->
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"/>
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/label_card_sensitive_info"
+                        android:textAllCaps="true"
+                        android:textColor="@color/primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
 
+                    <!-- 卡号 -->
                     <include
-                        android:id="@+id/dueDayRow"
-                        layout="@layout/item_detail_row"
-                        android:layout_width="0dp"
+                        android:id="@+id/cardNumberRow"
+                        layout="@layout/item_detail_row_copyable"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
+
+                    <!-- 分隔线 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/divider"
+                        android:layout_marginVertical="8dp"/>
+
+                    <!-- 有效期和CVV（同一行） -->
+                    <LinearLayout
+                        android:id="@+id/expiryAndCvvRow"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"/>
+                        android:orientation="horizontal">
+
+                        <include
+                            android:id="@+id/expiryRow"
+                            layout="@layout/item_detail_row"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"/>
+
+                        <include
+                            android:id="@+id/cvvRow"
+                            layout="@layout/item_detail_row_toggle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"/>
+                    </LinearLayout>
+
+                    <!-- 分隔线 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/divider"
+                        android:layout_marginVertical="8dp"/>
+
+                    <!-- 持卡人姓名 -->
+                    <include
+                        android:id="@+id/holderNameRow"
+                        layout="@layout/item_detail_row_copyable"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
+
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <!-- 分隔标题：卡片标签 -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
-                    android:text="@string/label_card_tags"
-                    android:textAllCaps="true"
-                    android:textColor="@color/text_hint"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
+            <!-- 账务设置卡片（仅信用卡） -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/billingSettingsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp"
+                tools:visibility="visible">
 
-                <!-- 标签列表 -->
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/tagsChipGroup"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                <!-- 删除按钮 -->
+                    <!-- 区域标题 -->
+                    <TextView
+                        android:id="@+id/billingSettingsTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/label_billing_settings"
+                        android:textAllCaps="true"
+                        android:textColor="@color/primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
 
+                    <!-- 信用额度 -->
+                    <include
+                        android:id="@+id/creditLimitRow"
+                        layout="@layout/item_detail_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
 
-            </LinearLayout>
+                    <!-- 分隔线 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/divider"
+                        android:layout_marginVertical="8dp"/>
+
+                    <!-- 账单日和还款日（同一行） -->
+                    <LinearLayout
+                        android:id="@+id/billingDaysRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <include
+                            android:id="@+id/billingDayRow"
+                            layout="@layout/item_detail_row"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"/>
+
+                        <include
+                            android:id="@+id/dueDayRow"
+                            layout="@layout/item_detail_row"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"/>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 标签卡片 -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <!-- 区域标题 -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/label_card_tags"
+                        android:textAllCaps="true"
+                        android:textColor="@color/primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+
+                    <!-- 标签列表 -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/tagsChipGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

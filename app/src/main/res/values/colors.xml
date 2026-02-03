@@ -52,6 +52,7 @@
     <color name="success">#22C55E</color>
     
     <!-- Divider -->
+    <color name="divider">#33808080</color>
     <color name="divider_light">#E5E7EB</color>
     <color name="divider_dark">#324D67</color>
     

@@ -294,7 +294,7 @@ class AddCardFragment : Fragment() {
         if (cardNumber.length < 4) return cardNumber
         val first4 = cardNumber.take(4)
         val last4 = cardNumber.takeLast(4)
-        return "$first4  ••••  ••••  $last4"
+        return "$first4 •••• •••• $last4"
     }
     
     private fun saveCard() {
