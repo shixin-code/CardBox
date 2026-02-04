@@ -306,7 +306,7 @@ fun SectionHeader(title: String) {
 @Composable
 fun Divider() {
     HorizontalDivider(
-        modifier = Modifier.padding(vertical = 8.dp),
+        modifier = Modifier.padding(vertical = 4.dp),
         color = DividerDark
     )
 }

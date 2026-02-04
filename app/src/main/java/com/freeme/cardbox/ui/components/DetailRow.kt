@@ -2,10 +2,12 @@ package com.freeme.cardbox.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,34 +51,29 @@ fun CopyableDetailRow(
     onCopyClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    BaseDetailRowContent(
+        label = label,
         modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .fillMaxWidth(),
+        trailingContent = {
+            IconButton(
+                onClick = onCopyClick,
+                modifier = Modifier.size(24.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_content_copy),
+                    contentDescription = "Copy",
+                    tint = Primary
+                )
+            }
+        }
     ) {
-        BaseDetailRowContent(
-            label = label,
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = value,
-                fontSize = 16.sp,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        
-        IconButton(
-            onClick = onCopyClick,
-            modifier = Modifier.size(40.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_content_copy),
-                contentDescription = "Copy",
-                tint = Primary
-            )
-        }
+        Text(
+            text = value,
+            fontSize = 16.sp,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -88,36 +85,31 @@ fun ToggleDetailRow(
     onToggleClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    BaseDetailRowContent(
+        label = label,
         modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .fillMaxWidth(),
+        trailingContent = {
+            IconButton(
+                onClick = onToggleClick,
+                modifier = Modifier.size(24.dp)
+            ) {
+                Icon(
+                    painter = painterResource(
+                        id = if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
+                    ),
+                    contentDescription = "Toggle Visibility",
+                    tint = Primary
+                )
+            }
+        }
     ) {
-        BaseDetailRowContent(
-            label = label,
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = if (isVisible) value else "•••",
-                fontSize = 16.sp,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        
-        IconButton(
-            onClick = onToggleClick,
-            modifier = Modifier.size(40.dp)
-        ) {
-            Icon(
-                painter = painterResource(
-                    id = if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
-                ),
-                contentDescription = "Toggle Visibility",
-                tint = Primary
-            )
-        }
+        Text(
+            text = if (isVisible) value else "•••",
+            fontSize = 16.sp,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -154,30 +146,40 @@ private fun BaseDetailRow(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp)
-    ) {
-        BaseDetailRowContent(label, Modifier, content)
-    }
+    BaseDetailRowContent(
+        label = label,
+        modifier = modifier.fillMaxWidth(),
+        content = content
+    )
 }
 
 @Composable
 private fun BaseDetailRowContent(
     label: String,
     modifier: Modifier = Modifier,
+    trailingContent: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier
+            .padding(vertical = 8.dp)
+    ) {
         Text(
             text = label.uppercase(),
             fontSize = 12.sp,
             color = TextHint,
             letterSpacing = 0.5.sp // Approx 0.05em
         )
-        Spacer(modifier = Modifier.padding(top = 4.dp))
-        content()
+        Spacer(modifier = Modifier.height(2.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                content()
+            }
+            trailingContent?.invoke()
+        }
     }
 }
 

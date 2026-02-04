@@ -137,29 +137,34 @@ fun CreditCardPreview(
                 )
             }
 
-            // Chip (Left Middle)
-            Box(
+            // Chip & Card Number (Left Aligned)
+            Column(
                 modifier = Modifier
                     .padding(top = 48.dp)
-                    .size(width = 48.dp, height = 36.dp)
-                    .background(
-                        color = Color(0xFFEAB308), // Goldish
-                        shape = RoundedCornerShape(4.dp)
-                    )
-                    // Add logic to draw chip lines if needed, or use drawable
-            )
+                    .fillMaxWidth()
+            ) {
+                // Chip
+                Box(
+                    modifier = Modifier
+                        .size(width = 48.dp, height = 36.dp)
+                        .background(
+                            color = Color(0xFFEAB308), // Goldish
+                            shape = RoundedCornerShape(4.dp)
+                        )
+                )
 
-            // Card Number (Center/Bottom)
-            Text(
-                text = formatCardNumber(card.cardNumber),
-                fontFamily = FontFamily.Monospace,
-                color = Color.White,
-                fontSize = 20.sp, // Slightly larger
-                letterSpacing = 2.sp,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(top = 40.dp) // Adjust based on visual
-            )
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Card Number
+                Text(
+                    text = formatCardNumber(card.cardNumber),
+                    fontFamily = FontFamily.Monospace,
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    letterSpacing = 2.sp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             // Bottom Row: Holder Name & Expiry
             Row(
