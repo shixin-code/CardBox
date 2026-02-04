@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -240,13 +241,14 @@ fun AddCardScreen(
                     readOnly = true,
                     leadingIcon = {
                         val bank = uiState.selectedBank
-                        if (bank != null && bank.iconResName != null) {
-                             val resId = context.resources.getIdentifier(bank.iconResName, "drawable", context.packageName)
+                        val resName = bank?.iconResName
+                        if (resName != null) {
+                             val resId = context.resources.getIdentifier(resName, "drawable", context.packageName)
                              if (resId != 0) {
-                                 Icon(
+                                 androidx.compose.foundation.Image(
                                      painter = painterResource(resId),
                                      contentDescription = null,
-                                     modifier = Modifier.padding(8.dp).width(24.dp)
+                                     modifier = Modifier.padding(8.dp).size(24.dp)
                                  )
                              } else {
                                  Icon(painterResource(R.drawable.ic_bank_default), null)

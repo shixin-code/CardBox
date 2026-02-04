@@ -25,12 +25,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +54,7 @@ import com.freeme.cardbox.ui.theme.TextHint
 @Composable
 fun CardItem(
     card: Card,
+    bank: com.freeme.cardbox.data.model.Bank? = null,
     isEditMode: Boolean = false,
     isSelected: Boolean = false,
     onCardClick: (Card) -> Unit,
@@ -92,7 +95,7 @@ fun CardItem(
             }
 
             // Card Icon
-            CardIcon(cardBrand = card.cardBrand)
+            CardIcon(cardBrand = card.cardBrand, bank = bank)
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -177,8 +180,22 @@ fun SelectionCheck(
 @Composable
 fun CardIcon(
     cardBrand: CardBrand,
+    bank: com.freeme.cardbox.data.model.Bank? = null,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val bankIconResId = remember(bank?.iconResName) {
+        val resName = bank?.iconResName
+        if (resName != null) {
+            val id = context.resources.getIdentifier(
+                resName,
+                "drawable",
+                context.packageName
+            )
+            if (id != 0) id else null
+        } else null
+    }
+
     Surface(
         color = Color.White,
         shape = RoundedCornerShape(8.dp),
@@ -189,18 +206,27 @@ fun CardIcon(
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize().padding(6.dp)
         ) {
-             // For now use generic credit card icon
-             // In real migration, we switch icon based on cardBrand
-             // The original XML used ic_credit_card fixed, wait
-             // XML: android:src="@drawable/ic_credit_card"
-             // It seems it was static in XML?
-             // Let's assume dynamic later, but static base for now.
-            Image(
-                painter = painterResource(id = R.drawable.ic_credit_card),
-                contentDescription = "Card Brand",
-                colorFilter = ColorFilter.tint(Primary),
-                contentScale = ContentScale.Fit
-            )
+            if (bankIconResId != null) {
+                Image(
+                    painter = painterResource(id = bankIconResId),
+                    contentDescription = bank?.name,
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                // 回退到卡组织图标
+                val brandIconRes = when(cardBrand) {
+                    CardBrand.VISA -> R.drawable.ic_visa_logo
+                    CardBrand.MASTERCARD -> R.drawable.ic_mastercard_logo
+                    CardBrand.UNIONPAY -> R.drawable.ic_unionpay_logo
+                    else -> R.drawable.ic_credit_card
+                }
+                Image(
+                    painter = painterResource(id = brandIconRes),
+                    contentDescription = cardBrand.name,
+                    colorFilter = if (brandIconRes == R.drawable.ic_credit_card) ColorFilter.tint(Primary) else null,
+                    contentScale = ContentScale.Fit
+                )
+            }
         }
     }
 }

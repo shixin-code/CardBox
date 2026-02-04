@@ -132,8 +132,10 @@ fun CardListScreen(
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                         uiState.cards.forEach { card ->
+                            val bank = uiState.banks[card.bankId]
                             CardItem(
                                 card = card,
+                                bank = bank,
                                 isEditMode = uiState.isEditMode,
                                 isSelected = uiState.selectedIds.contains(card.id),
                                 onCardClick = { onCardClick(card.id) },
