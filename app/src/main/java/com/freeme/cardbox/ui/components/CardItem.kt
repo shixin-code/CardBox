@@ -8,6 +8,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,36 +96,131 @@ fun CardItem(
                 )
             }
 
-            // Card Icon
-            CardIcon(cardBrand = card.cardBrand, bank = bank)
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            // Card Info
+            // Main Content Area (Logo + Info + Tags)
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                Text(
-                    text = card.name,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = card.getMaskedCardNumber(),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = TextHint
-                    )
-                )
-            }
-            
-            Spacer(modifier = Modifier.width(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Card Icon
+                    CardIcon(cardBrand = card.cardBrand, bank = bank)
 
-            // Card Type Badge
-            CardTypeBadge(cardType = card.cardType)
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    // Card Info
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = card.name,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = card.getMaskedCardNumber(),
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    color = TextHint
+                                )
+                            )
+                            if (bank != null) {
+                                Text(
+                                    text = " | ${bank.name}",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        color = TextHint,
+                                        fontWeight = FontWeight.Normal
+                                    ),
+                                    modifier = Modifier.padding(start = 4.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Card Type Badge
+                    CardTypeBadge(cardType = card.cardType)
+                }
+
+                // Bottom Row: Credit Info (Left) & Tags (Right)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Credit Card Info (Left)
+                    if (card.cardType == com.freeme.cardbox.data.model.CardType.CREDIT) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f, fill = false)
+                        ) {
+                            val infoItems = mutableListOf<String>()
+                            card.billingDay?.let { infoItems.add("账单 $it") }
+                            card.dueDay?.let { infoItems.add("还款 $it") }
+                            card.creditLimit?.let { 
+                                val limitText = if (it >= 10000) "${String.format("%.1f", it / 10000)}w" else it.toInt().toString()
+                                infoItems.add("额度 $limitText")
+                            }
+                            
+                            Text(
+                                text = infoItems.joinToString(" | "),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .background(
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                                        shape = RoundedCornerShape(4.dp)
+                                    )
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.weight(0.1f)) // Placeholder for debit
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Tags (Aligned Right, Single Line Box Style)
+                    if (card.tags.isNotEmpty()) {
+                        Row(
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            // Show tags in boxes, limited to single line
+                            card.tags.forEachIndexed { index, tag ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                    shape = RoundedCornerShape(4.dp),
+                                    modifier = Modifier.padding(start = 4.dp)
+                                ) {
+                                    Text(
+                                        text = tag,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Clip // Each chip clips internal text
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             
              // Edit Mode Drag Handle
             if (isEditMode) {
