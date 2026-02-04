@@ -1,0 +1,303 @@
+package com.freeme.cardbox.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.freeme.cardbox.data.model.Card
+import com.freeme.cardbox.data.model.CardType
+import com.freeme.cardbox.ui.components.AddCardTypeSheet
+import com.freeme.cardbox.ui.components.CardItem
+import com.freeme.cardbox.ui.viewmodel.CardListViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CardListScreen(
+    viewModel: CardListViewModel,
+    onCardClick: (Long) -> Unit,
+    onAddCardClick: (CardType) -> Unit,
+    onMenuClick: () -> Unit // For drawer or other menu
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    
+    // Back Handling
+    BackHandler(enabled = uiState.isSearchMode || uiState.isEditMode) {
+        if (uiState.isSearchMode) {
+            viewModel.toggleSearchMode(false)
+        } else if (uiState.isEditMode) {
+            viewModel.toggleEditMode(false)
+        }
+    }
+    
+    var showAddCardSheet by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            if (uiState.isSearchMode) {
+                SearchTopBar(
+                    query = uiState.searchQuery,
+                    onQueryChange = viewModel::updateSearchQuery,
+                    onCloseSearch = { viewModel.toggleSearchMode(false) }
+                )
+            } else if (uiState.isEditMode) {
+                SelectionTopBar(
+                    selectedCount = uiState.selectedIds.size,
+                    onCloseSelection = { viewModel.toggleEditMode(false) },
+                    onSelectAll = { viewModel.selectAll(uiState.selectedIds.size != uiState.cards.size) },
+                    onDeleteClick = { showDeleteDialog = true }
+                )
+            } else {
+                DefaultTopBar(
+                    title = "我的卡包",
+                    onMenuClick = onMenuClick,
+                    onSearchClick = { viewModel.toggleSearchMode(true) },
+                    onSelectAllClick = { 
+                        viewModel.toggleEditMode(true)
+                        viewModel.selectAll(true)
+                    }
+                )
+            }
+        },
+        floatingActionButton = {
+            if (!uiState.isEditMode && !uiState.isSearchMode) {
+                FloatingActionButton(onClick = { showAddCardSheet = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Card")
+                }
+            }
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            if (uiState.cards.isEmpty()) {
+                EmptyState(
+                    modifier = Modifier.align(Alignment.Center),
+                    message = if (uiState.searchQuery.isNotEmpty()) "没有找到相关卡片" else "暂无卡片，点击右下角添加"
+                )
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(uiState.cards, key = { it.id }) { card ->
+                        CardItem(
+                            card = card,
+                            isEditMode = uiState.isEditMode,
+                            isSelected = uiState.selectedIds.contains(card.id),
+                            onCardClick = { onCardClick(card.id) },
+                            onCardLongClick = { 
+                                viewModel.toggleEditMode(true)
+                                viewModel.toggleSelection(card.id)
+                            },
+                            onSelectionChange = { viewModel.toggleSelection(card.id) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+    
+    // Dialogs
+    if (showAddCardSheet) {
+        AddCardTypeSheet(
+            onDismissRequest = { showAddCardSheet = false },
+            onCreditCardClick = { 
+                showAddCardSheet = false
+                onAddCardClick(CardType.CREDIT) 
+            },
+            onDebitCardClick = { 
+                showAddCardSheet = false
+                onAddCardClick(CardType.DEBIT) 
+            }
+        )
+    }
+    
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("删除卡片") },
+            text = { Text("确定要删除选中的 ${uiState.selectedIds.size} 张卡片吗？") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteSelectedCards()
+                        showDeleteDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("删除")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) { Text("取消") }
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DefaultTopBar(
+    title: String,
+    onMenuClick: () -> Unit,
+    onSearchClick: () -> Unit,
+    onSelectAllClick: () -> Unit
+) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = {
+            IconButton(onClick = onMenuClick) {
+                Icon(Icons.Default.Menu, contentDescription = "Menu")
+            }
+        },
+        actions = {
+            IconButton(onClick = onSearchClick) {
+                Icon(Icons.Default.Search, contentDescription = "Search")
+            }
+            // Optional: More menu for "Select All" or "Manage"
+            IconButton(onClick = onSelectAllClick) {
+                 Icon(Icons.Default.CheckCircle, contentDescription = "Select All")
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchTopBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onCloseSearch: () -> Unit
+) {
+    TopAppBar(
+        title = {
+            TextField(
+                value = query,
+                onValueChange = onQueryChange,
+                placeholder = { Text("搜索卡片...") },
+                singleLine = true,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onCloseSearch) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+        },
+        actions = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Default.Close, contentDescription = "Clear")
+                }
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SelectionTopBar(
+    selectedCount: Int,
+    onCloseSelection: () -> Unit,
+    onSelectAll: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
+    TopAppBar(
+        title = { Text("已选择 $selectedCount 项") },
+        navigationIcon = {
+            IconButton(onClick = onCloseSelection) {
+                Icon(Icons.Default.Close, contentDescription = "Close Selection")
+            }
+        },
+        actions = {
+            IconButton(onClick = onSelectAll) {
+                // Use a proper icon for select all
+                Text("全选", modifier = Modifier.padding(horizontal = 8.dp))
+            }
+            IconButton(onClick = onDeleteClick) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete")
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    )
+}
+
+@Composable
+fun EmptyState(
+    modifier: Modifier = Modifier,
+    message: String
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // Simple Empty State
+        Icon(
+            painter = androidx.compose.ui.res.painterResource(com.freeme.cardbox.R.drawable.ic_credit_card), // Reuse icon
+            contentDescription = null,
+            modifier = Modifier.padding(bottom = 16.dp).size(64.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
