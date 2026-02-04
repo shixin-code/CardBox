@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
@@ -88,6 +89,7 @@ fun CardListScreen(
             } else if (uiState.isEditMode) {
                 SelectionTopBar(
                     selectedCount = uiState.selectedIds.size,
+                    isAllSelected = uiState.selectedIds.size == uiState.cards.size && uiState.cards.isNotEmpty(),
                     onCloseSelection = { viewModel.toggleEditMode(false) },
                     onSelectAll = { viewModel.selectAll(uiState.selectedIds.size != uiState.cards.size) },
                     onDeleteClick = { showDeleteDialog = true }
@@ -96,11 +98,7 @@ fun CardListScreen(
                 DefaultTopBar(
                     title = "我的卡包",
                     onMenuClick = onMenuClick,
-                    onSearchClick = { viewModel.toggleSearchMode(true) },
-                    onSelectAllClick = { 
-                        viewModel.toggleEditMode(true)
-                        viewModel.selectAll(true)
-                    }
+                    onSearchClick = { viewModel.toggleSearchMode(true) }
                 )
             }
         },
@@ -195,8 +193,7 @@ fun CardListScreen(
 fun DefaultTopBar(
     title: String,
     onMenuClick: () -> Unit,
-    onSearchClick: () -> Unit,
-    onSelectAllClick: () -> Unit
+    onSearchClick: () -> Unit
 ) {
     TopAppBar(
         title = { Text(title) },
@@ -208,10 +205,6 @@ fun DefaultTopBar(
         actions = {
             IconButton(onClick = onSearchClick) {
                 Icon(Icons.Default.Search, contentDescription = "Search")
-            }
-            // Optional: More menu for "Select All" or "Manage"
-            IconButton(onClick = onSelectAllClick) {
-                 Icon(Icons.Default.CheckCircle, contentDescription = "Select All")
             }
         }
     )
@@ -260,6 +253,7 @@ fun SearchTopBar(
 @Composable
 fun SelectionTopBar(
     selectedCount: Int,
+    isAllSelected: Boolean,
     onCloseSelection: () -> Unit,
     onSelectAll: () -> Unit,
     onDeleteClick: () -> Unit
@@ -273,8 +267,11 @@ fun SelectionTopBar(
         },
         actions = {
             IconButton(onClick = onSelectAll) {
-                // Use a proper icon for select all
-                Text("全选", modifier = Modifier.padding(horizontal = 8.dp))
+                Icon(
+                    imageVector = if (isAllSelected) Icons.Default.CheckCircle else Icons.Outlined.CheckCircle,
+                    contentDescription = if (isAllSelected) "Deselect All" else "Select All",
+                    tint = if (isAllSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             IconButton(onClick = onDeleteClick) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete")
