@@ -67,6 +67,7 @@ dependencies {
     
     // Lifecycle
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     
     // Animation
     implementation(libs.androidx.dynamicanimation)
