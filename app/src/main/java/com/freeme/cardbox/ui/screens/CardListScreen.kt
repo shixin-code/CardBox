@@ -57,6 +57,7 @@ import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.ui.components.AddCardTypeSheet
 import com.freeme.cardbox.ui.components.CardItem
 import com.freeme.cardbox.ui.components.DrawerContent
+import com.freeme.cardbox.ui.components.FilterSortBar
 import com.freeme.cardbox.ui.viewmodel.CardListViewModel
 import kotlinx.coroutines.launch
 
@@ -134,41 +135,64 @@ fun CardListScreen(
                 }
             }
         ) { paddingValues ->
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                if (uiState.cards.isEmpty()) {
-                    EmptyState(
-                        modifier = Modifier.align(Alignment.Center),
-                        message = if (uiState.searchQuery.isNotEmpty()) "没有找到相关卡片" else "暂无卡片，点击右下角添加"
+                // 过滤排序栏 (非编辑/搜索模式时显示)
+                if (!uiState.isEditMode && !uiState.isSearchMode) {
+                    FilterSortBar(
+                        banks = uiState.banks.values.toList(),
+                        allTags = uiState.allTags,
+                        selectedCardType = uiState.filterCardType,
+                        selectedBankId = uiState.filterBankId,
+                        selectedTag = uiState.filterTag,
+                        sortType = uiState.sortType,
+                        sortOrder = uiState.sortOrder,
+                        onCardTypeChange = viewModel::setCardTypeFilter,
+                        onBankChange = viewModel::setBankFilter,
+                        onTagChange = viewModel::setTagFilter,
+                        onSortChange = viewModel::setSort
                     )
-                } else {
-                    BoxWithConstraints {
-                        val minHeight = maxHeight + 1.dp
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
-                                .heightIn(min = minHeight)
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp) // Even more compact spacing
-                        ) {
-                            uiState.cards.forEach { card ->
-                                val bank = uiState.banks[card.bankId]
-                                CardItem(
-                                    card = card,
-                                    bank = bank,
-                                    isEditMode = uiState.isEditMode,
-                                    isSelected = uiState.selectedIds.contains(card.id),
-                                    onCardClick = { onCardClick(card.id) },
-                                    onCardLongClick = { 
-                                        viewModel.toggleEditMode(true)
-                                        viewModel.toggleSelection(card.id)
-                                    },
-                                    onSelectionChange = { viewModel.toggleSelection(card.id) }
-                                )
+                }
+                
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f)
+                ) {
+                    if (uiState.cards.isEmpty()) {
+                        EmptyState(
+                            modifier = Modifier.align(Alignment.Center),
+                            message = if (uiState.searchQuery.isNotEmpty()) "没有找到相关卡片" else "暂无卡片，点击右下角添加"
+                        )
+                    } else {
+                        BoxWithConstraints {
+                            val minHeight = maxHeight + 1.dp
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState())
+                                    .heightIn(min = minHeight)
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                uiState.cards.forEach { card ->
+                                    val bank = uiState.banks[card.bankId]
+                                    CardItem(
+                                        card = card,
+                                        bank = bank,
+                                        isEditMode = uiState.isEditMode,
+                                        isSelected = uiState.selectedIds.contains(card.id),
+                                        onCardClick = { onCardClick(card.id) },
+                                        onCardLongClick = { 
+                                            viewModel.toggleEditMode(true)
+                                            viewModel.toggleSelection(card.id)
+                                        },
+                                        onSelectionChange = { viewModel.toggleSelection(card.id) }
+                                    )
+                                }
                             }
                         }
                     }
