@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,8 +67,9 @@ fun AddCardTypeSheet(
                 .padding(24.dp)
                 .fillMaxWidth()
         ) {
+
             Text(
-                text = "选择卡片类型",
+                text = stringResource(R.string.dialog_title_select_card_type),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -75,8 +77,8 @@ fun AddCardTypeSheet(
             )
 
             CardTypeOption(
-                title = "信用卡",
-                subtitle = "添加信用卡并管理账单",
+                title = stringResource(R.string.card_type_credit),
+                subtitle = stringResource(R.string.desc_card_type_credit),
                 iconResId = R.drawable.ic_credit_card, // Assuming same icon
                 iconBgColor = Color(0xFF3B82F6), // Blue
                 onClick = onCreditCardClick
@@ -88,8 +90,8 @@ fun AddCardTypeSheet(
             )
 
             CardTypeOption(
-                title = "储蓄卡",
-                subtitle = "添加储蓄卡并管理余额",
+                title = stringResource(R.string.card_type_debit),
+                subtitle = stringResource(R.string.desc_card_type_debit),
                 iconResId = R.drawable.ic_credit_card, // Reusing icon
                 iconBgColor = Color(0xFF10B981), // Green
                 onClick = onDebitCardClick
@@ -187,7 +189,7 @@ fun BankSelectorSheet(
                 modifier = Modifier.padding(bottom = 16.dp)
             ) {
                 Text(
-                    text = "选择所属银行",
+                    text = stringResource(R.string.dialog_title_select_bank),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -196,7 +198,7 @@ fun BankSelectorSheet(
                 IconButton(onClick = onAddBankClick) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_add),
-                        contentDescription = "Add Bank",
+                        contentDescription = stringResource(R.string.cd_add_bank),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -204,7 +206,7 @@ fun BankSelectorSheet(
                 IconButton(onClick = onManageBankClick) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_edit),
-                        contentDescription = "Manage Banks",
+                        contentDescription = stringResource(R.string.cd_manage_banks),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -217,7 +219,7 @@ fun BankSelectorSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp),
-                placeholder = { Text("搜索银行") },
+                placeholder = { Text(stringResource(R.string.hint_search_bank)) },
                 leadingIcon = {
                     Icon(painter = painterResource(id = R.drawable.ic_search), contentDescription = null)
                 },

@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.freeme.cardbox.R
 import com.freeme.cardbox.data.model.Bank
@@ -74,33 +75,33 @@ fun FilterSortBar(
             // 1. 卡类型过滤
             FilterDropdownChip(
                 label = when (selectedCardType) {
-                    CardType.CREDIT -> "信用卡"
-                    CardType.DEBIT -> "储蓄卡"
-                    else -> "类型"
+                    CardType.CREDIT -> stringResource(R.string.card_type_credit)
+                    CardType.DEBIT -> stringResource(R.string.card_type_debit)
+                    else -> stringResource(R.string.sort_filter_type)
                 },
                 isSelected = selectedCardType != null
             ) { onDismiss ->
                 DropdownMenuItem(
-                    text = { Text("全部") },
+                    text = { Text(stringResource(R.string.filter_all)) },
                     onClick = { onCardTypeChange(null); onDismiss() }
                 )
                 DropdownMenuItem(
-                    text = { Text("信用卡") },
+                    text = { Text(stringResource(R.string.card_type_credit)) },
                     onClick = { onCardTypeChange(CardType.CREDIT); onDismiss() }
                 )
                 DropdownMenuItem(
-                    text = { Text("储蓄卡") },
+                    text = { Text(stringResource(R.string.card_type_debit)) },
                     onClick = { onCardTypeChange(CardType.DEBIT); onDismiss() }
                 )
             }
 
             // 2. 银行过滤
             FilterDropdownChip(
-                label = banks.find { it.id == selectedBankId }?.name ?: "银行",
+                label = banks.find { it.id == selectedBankId }?.name ?: stringResource(R.string.label_bank_short),
                 isSelected = selectedBankId != null
             ) { onDismiss ->
                 DropdownMenuItem(
-                    text = { Text("全部") },
+                    text = { Text(stringResource(R.string.filter_all)) },
                     onClick = { onBankChange(null); onDismiss() }
                 )
                 banks.forEach { bank ->
@@ -113,11 +114,11 @@ fun FilterSortBar(
 
             // 3. 标签过滤
             FilterDropdownChip(
-                label = selectedTag ?: "标签",
+                label = selectedTag ?: stringResource(R.string.label_tags),
                 isSelected = selectedTag != null
             ) { onDismiss ->
                 DropdownMenuItem(
-                    text = { Text("全部") },
+                    text = { Text(stringResource(R.string.filter_all)) },
                     onClick = { onTagChange(null); onDismiss() }
                 )
                 allTags.forEach { tag ->
@@ -198,7 +199,7 @@ private fun SortButton(
         IconButton(onClick = { expanded = true }) {
             Icon(
                 painter = painterResource(R.drawable.ic_grid_view),
-                contentDescription = "排序",
+                contentDescription = stringResource(R.string.cd_sort),
                 tint = if (sortType != SortType.NONE) 
                     MaterialTheme.colorScheme.primary 
                 else 
@@ -211,7 +212,7 @@ private fun SortButton(
             onDismissRequest = { expanded = false }
         ) {
             DropdownMenuItem(
-                text = { Text("默认排序") },
+                text = { Text(stringResource(R.string.sort_default)) },
                 onClick = { 
                     onSortChange(SortType.NONE, SortOrder.ASC)
                     expanded = false 
@@ -221,7 +222,7 @@ private fun SortButton(
             
             // 账单日排序
             DropdownMenuItem(
-                text = { Text("账单日 (升序)") },
+                text = { Text(stringResource(R.string.sort_billing_day_asc)) },
                 trailingIcon = { 
                     Icon(Icons.Default.KeyboardArrowUp, null, Modifier.size(16.dp)) 
                 },
@@ -231,7 +232,7 @@ private fun SortButton(
                 }
             )
             DropdownMenuItem(
-                text = { Text("账单日 (降序)") },
+                text = { Text(stringResource(R.string.sort_billing_day_desc)) },
                 trailingIcon = { 
                     Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(16.dp)) 
                 },
@@ -245,7 +246,7 @@ private fun SortButton(
             
             // 还款日排序
             DropdownMenuItem(
-                text = { Text("还款日 (升序)") },
+                text = { Text(stringResource(R.string.sort_due_day_asc)) },
                 trailingIcon = { 
                     Icon(Icons.Default.KeyboardArrowUp, null, Modifier.size(16.dp)) 
                 },
@@ -255,7 +256,7 @@ private fun SortButton(
                 }
             )
             DropdownMenuItem(
-                text = { Text("还款日 (降序)") },
+                text = { Text(stringResource(R.string.sort_due_day_desc)) },
                 trailingIcon = { 
                     Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(16.dp)) 
                 },

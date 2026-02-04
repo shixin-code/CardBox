@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.freeme.cardbox.R
 import com.freeme.cardbox.data.model.CardType
@@ -81,7 +82,7 @@ fun CardListScreen(
                 )
             } else {
                 SimpleTopBar(
-                    title = "我的卡包",
+                    title = stringResource(R.string.title_my_cards),
                     onSettingsClick = onSettingsClick,
                     onLockClick = onLockClick
                 )
@@ -91,7 +92,7 @@ fun CardListScreen(
         floatingActionButton = {
             if (!uiState.isEditMode) {
                 FloatingActionButton(onClick = { showAddCardSheet = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Card")
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_add_card))
                 }
             }
         }
@@ -126,7 +127,7 @@ fun CardListScreen(
                 if (uiState.cards.isEmpty()) {
                     EmptyState(
                         modifier = Modifier.align(Alignment.Center),
-                        message = "暂无卡片，点击右下角添加"
+                        message = stringResource(R.string.empty_state_message)
                     )
                 } else {
                     BoxWithConstraints {
@@ -179,8 +180,8 @@ fun CardListScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("删除卡片") },
-            text = { Text("确定要删除选中的 ${uiState.selectedIds.size} 张卡片吗？") },
+            title = { Text(stringResource(R.string.delete_card)) },
+            text = { Text(stringResource(R.string.delete_dialog_message_template, uiState.selectedIds.size)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -189,11 +190,11 @@ fun CardListScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("删除")
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("取消") }
+                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -212,13 +213,13 @@ fun SimpleTopBar(
             IconButton(onClick = onLockClick) {
                 Icon(
                     imageVector = Icons.Default.Lock,
-                    contentDescription = "Lock App"
+                    contentDescription = stringResource(R.string.cd_lock_app)
                 )
             }
             IconButton(onClick = onSettingsClick) {
                 Icon(
                     imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings"
+                    contentDescription = stringResource(R.string.action_settings)
                 )
             }
         },
@@ -238,22 +239,22 @@ fun SelectionTopBar(
     onDeleteClick: () -> Unit
 ) {
     TopAppBar(
-        title = { Text("已选择 $selectedCount 项") },
+        title = { Text(stringResource(R.string.selection_title_template, selectedCount)) },
         navigationIcon = {
             IconButton(onClick = onCloseSelection) {
-                Icon(Icons.Default.Close, contentDescription = "Close Selection")
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close_selection))
             }
         },
         actions = {
             IconButton(onClick = onSelectAll) {
                 Icon(
                     imageVector = if (isAllSelected) Icons.Default.CheckCircle else Icons.Outlined.CheckCircle,
-                    contentDescription = if (isAllSelected) "Deselect All" else "Select All",
+                    contentDescription = if (isAllSelected) stringResource(R.string.cd_deselect_all) else stringResource(R.string.cd_select_all),
                     tint = if (isAllSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = onDeleteClick) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete))
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

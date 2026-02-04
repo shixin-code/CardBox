@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,13 +69,13 @@ fun DrawerContent(
             
             Column {
                 Text(
-                    text = "我的金库",
+                    text = stringResource(R.string.drawer_app_title),
                     color = contentColor,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "安全加密保护中",
+                    text = stringResource(R.string.drawer_security_status),
                     color = secondaryContentColor,
                     fontSize = 12.sp
                 )
@@ -89,12 +90,12 @@ fun DrawerContent(
             icon = {
                 Icon(
                     imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = stringResource(R.string.drawer_item_settings),
                     tint = secondaryContentColor,
                     modifier = Modifier.size(24.dp)
                 )
             },
-            label = "设置",
+            label = stringResource(R.string.drawer_item_settings),
             onClick = onSettingsClick,
             contentColor = contentColor,
             modifier = Modifier.padding(horizontal = 12.dp)

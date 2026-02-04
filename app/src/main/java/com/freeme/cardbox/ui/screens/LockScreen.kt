@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.font.FontWeight
@@ -117,7 +118,7 @@ fun LockScreen(
             Spacer(modifier = Modifier.height(24.dp))
             
             Text(
-                text = "卡包已锁定",
+                text = stringResource(R.string.lock_screen_title),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -126,7 +127,7 @@ fun LockScreen(
             Spacer(modifier = Modifier.height(8.dp))
             
             Text(
-                text = "请输入密码解锁",
+                text = stringResource(R.string.lock_screen_subtitle),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -141,7 +142,7 @@ fun LockScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "• ".repeat(enteredPassword.length).ifEmpty { "在此输入密码" },
+                    text = "• ".repeat(enteredPassword.length).ifEmpty { stringResource(R.string.lock_password_hint) },
                     fontSize = if (enteredPassword.isEmpty()) 16.sp else 32.sp,
                     color = if (enteredPassword.isEmpty()) MaterialTheme.colorScheme.outline else Primary,
                     fontWeight = FontWeight.Bold
@@ -168,7 +169,7 @@ fun LockScreen(
                     listOf("1", "2", "3"),
                     listOf("4", "5", "6"),
                     listOf("7", "8", "9"),
-                    listOf("⌫", "0", "确认")
+                    listOf("⌫", "0", stringResource(R.string.lock_confirm))
                 ).forEach { row ->
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -192,7 +193,7 @@ fun LockScreen(
                                                 if (securityManager.verifyPassword(enteredPassword)) {
                                                     onUnlocked()
                                                 } else {
-                                                    errorMessage = "密码错误"
+                                                    errorMessage = context.getString(R.string.lock_error_wrong_password)
                                                     enteredPassword = ""
                                                 }
                                             }
@@ -225,7 +226,7 @@ fun LockScreen(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("使用指纹解锁", color = Primary)
+                    Text(stringResource(R.string.lock_use_fingerprint), color = Primary)
                 }
             }
         }
@@ -266,18 +267,18 @@ private fun triggerBiometric(context: android.content.Context, onSuccess: () -> 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
                     errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
-                    Toast.makeText(context, "验证失败: $errString", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.lock_biometric_fail, errString), Toast.LENGTH_SHORT).show()
                 }
             }
             override fun onAuthenticationFailed() {
-                Toast.makeText(context, "指纹不匹配", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.lock_biometric_nomatch, Toast.LENGTH_SHORT).show()
             }
         })
     
     val promptInfo = BiometricPrompt.PromptInfo.Builder()
-        .setTitle("指纹解锁")
-        .setSubtitle("请验证指纹以解锁卡包")
-        .setNegativeButtonText("使用密码")
+        .setTitle(context.getString(R.string.lock_biometric_title))
+        .setSubtitle(context.getString(R.string.lock_biometric_subtitle))
+        .setNegativeButtonText(context.getString(R.string.lock_biometric_negative))
         .build()
     
     biometricPrompt.authenticate(promptInfo)

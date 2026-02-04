@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -97,7 +98,7 @@ fun ScanCardScreen(
         onResult = { granted ->
             hasCameraPermission = granted
             if (!granted) {
-                Toast.makeText(context, "需要相机权限才能扫描卡片", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(R.string.scan_permission_denied), Toast.LENGTH_LONG).show()
                 onBackClick() // Exit if denied
             }
         }
@@ -161,7 +162,7 @@ fun ScanCardScreen(
                     isFlashOn = !isFlashOn
                     cam.cameraControl.enableTorch(isFlashOn)
                 } else {
-                    Toast.makeText(context, "设备不支持闪光灯", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.scan_flash_not_supported), Toast.LENGTH_SHORT).show()
                 }
             }
         )
@@ -204,7 +205,7 @@ fun ScanOverlay(
             IconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.cd_back),
                     tint = Color.White
                 )
             }
@@ -214,7 +215,7 @@ fun ScanOverlay(
             IconButton(onClick = onToggleFlash) {
                 Icon(
                     painter = painterResource(if (isFlashOn) R.drawable.ic_flash_on else R.drawable.ic_flash_off),
-                    contentDescription = "Flash",
+                    contentDescription = stringResource(R.string.cd_flash),
                     tint = Color.White
                 )
             }
@@ -247,7 +248,7 @@ fun ScanOverlay(
             }
             
             Text(
-                text = "将卡片置于框内",
+                text = stringResource(R.string.scan_instruction),
                 color = Color.White,
                 fontSize = 16.sp,
                 modifier = Modifier
@@ -318,8 +319,8 @@ fun ScanBottomSheet(
     ) {
         ScanOptionItem(
             iconResId = R.drawable.ic_keyboard,
-            title = "手动输入卡号",
-            subtitle = "无法识别或卡片不在身边",
+            title = stringResource(R.string.scan_manual_input_title),
+            subtitle = stringResource(R.string.scan_manual_input_subtitle),
             onClick = onManualInputClick
         )
         
@@ -328,9 +329,9 @@ fun ScanBottomSheet(
         val context = LocalContext.current
         ScanOptionItem(
             iconResId = R.drawable.ic_photo_library,
-            title = "从相册选择",
-            subtitle = "识别相册中的银行卡照片",
-            onClick = { Toast.makeText(context, "相册选择功能开发中", Toast.LENGTH_SHORT).show() }
+            title = stringResource(R.string.scan_gallery_title),
+            subtitle = stringResource(R.string.scan_gallery_subtitle),
+            onClick = { Toast.makeText(context, context.getString(R.string.msg_gallery_coming_soon), Toast.LENGTH_SHORT).show() }
         )
         
         Spacer(modifier = Modifier.height(16.dp))

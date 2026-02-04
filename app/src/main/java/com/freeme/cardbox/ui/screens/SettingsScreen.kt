@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -82,12 +83,12 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("设置") },
+                title = { Text(stringResource(R.string.title_settings)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回"
+                            contentDescription = stringResource(R.string.cd_back)
                         )
                     }
                 },
@@ -106,12 +107,12 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             // Display Section
-            SettingsSectionHeader(title = "显示")
+            SettingsSectionHeader(title = stringResource(R.string.settings_section_display))
             
             SettingsSwitchItem(
                 icon = R.drawable.ic_dark_mode,
-                title = "黑色主题",
-                subtitle = "使用深色背景减少眼睛疲劳",
+                title = stringResource(R.string.settings_dark_mode),
+                subtitle = stringResource(R.string.settings_dark_mode_desc),
                 checked = isDarkTheme,
                 onCheckedChange = { isDarkTheme = it }
             )
@@ -119,12 +120,12 @@ fun SettingsScreen(
             SettingsDivider()
             
             // Security Section
-            SettingsSectionHeader(title = "安全配置")
+            SettingsSectionHeader(title = stringResource(R.string.settings_section_security))
             
             SettingsClickableItem(
                 icon = R.drawable.ic_lock,
-                title = if (hasPassword) "修改/清除密码" else "设置保护密码",
-                subtitle = if (hasPassword) "已设置密码保护" else "应用启动时需要输入密码",
+                title = if (hasPassword) stringResource(R.string.settings_change_clear_password) else stringResource(R.string.settings_set_password),
+                subtitle = if (hasPassword) stringResource(R.string.settings_has_password_desc) else stringResource(R.string.settings_set_password_desc),
                 onClick = {
                     if (hasPassword) {
                         showClearPasswordDialog = true
@@ -136,10 +137,10 @@ fun SettingsScreen(
             
             SettingsSwitchItem(
                 icon = R.drawable.ic_fingerprint,
-                title = "启用指纹解锁",
-                subtitle = if (!hasPassword) "需要先设置密码" 
-                          else if (!canUseBiometric) "设备不支持指纹" 
-                          else "使用指纹快速解锁应用",
+                title = stringResource(R.string.settings_enable_fingerprint),
+                subtitle = if (!hasPassword) stringResource(R.string.settings_fingerprint_need_password) 
+                          else if (!canUseBiometric) stringResource(R.string.settings_fingerprint_unavailable) 
+                          else stringResource(R.string.settings_fingerprint_desc),
                 checked = isFingerprintEnabled,
                 enabled = hasPassword && canUseBiometric,
                 onCheckedChange = { enabled ->
@@ -153,20 +154,20 @@ fun SettingsScreen(
                                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                                         securityManager.setFingerprintEnabled(true)
                                         isFingerprintEnabled = true
-                                        Toast.makeText(context, "指纹解锁已启用", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.settings_fingerprint_enabled_toast), Toast.LENGTH_SHORT).show()
                                     }
                                     override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                                        Toast.makeText(context, "验证失败: $errString", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.lock_biometric_fail, errString), Toast.LENGTH_SHORT).show()
                                     }
                                     override fun onAuthenticationFailed() {
-                                        Toast.makeText(context, "指纹不匹配", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.lock_biometric_nomatch), Toast.LENGTH_SHORT).show()
                                     }
                                 })
                             
                             val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                                .setTitle("验证指纹")
-                                .setSubtitle("请验证指纹以启用指纹解锁")
-                                .setNegativeButtonText("取消")
+                                .setTitle(context.getString(R.string.settings_verify_fingerprint_title))
+                                .setSubtitle(context.getString(R.string.settings_verify_fingerprint_subtitle))
+                                .setNegativeButtonText(context.getString(R.string.cancel))
                                 .build()
                             
                             biometricPrompt.authenticate(promptInfo)
@@ -190,7 +191,7 @@ fun SettingsScreen(
                 securityManager.setPassword(password)
                 hasPassword = true
                 showPasswordDialog = false
-                Toast.makeText(context, "密码已设置", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.settings_password_set_toast), Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -205,7 +206,7 @@ fun SettingsScreen(
                 hasPassword = false
                 isFingerprintEnabled = false
                 showClearPasswordDialog = false
-                Toast.makeText(context, "密码已清除", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.settings_password_cleared_toast), Toast.LENGTH_SHORT).show()
             },
             onChangePassword = {
                 showClearPasswordDialog = false
@@ -220,13 +221,14 @@ private fun PasswordSetupDialog(
     onDismiss: () -> Unit,
     onPasswordSet: (String) -> Unit
 ) {
+    val context = LocalContext.current
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("设置密码") },
+        title = { Text(stringResource(R.string.settings_setup_password_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
@@ -235,7 +237,7 @@ private fun PasswordSetupDialog(
                         password = it
                         errorMessage = null
                     },
-                    label = { Text("输入密码") },
+                    label = { Text(stringResource(R.string.settings_input_password)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -248,7 +250,7 @@ private fun PasswordSetupDialog(
                         confirmPassword = it
                         errorMessage = null
                     },
-                    label = { Text("确认密码") },
+                    label = { Text(stringResource(R.string.settings_confirm_password)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -267,17 +269,17 @@ private fun PasswordSetupDialog(
         confirmButton = {
             Button(onClick = {
                 when {
-                    password.length < 4 -> errorMessage = "密码至少4位"
-                    password != confirmPassword -> errorMessage = "两次密码不一致"
+                    password.length < 4 -> errorMessage = context.getString(R.string.settings_error_password_length)
+                    password != confirmPassword -> errorMessage = context.getString(R.string.settings_error_password_mismatch)
                     else -> onPasswordSet(password)
                 }
             }) {
-                Text("确定")
+                Text(stringResource(R.string.confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("取消")
+                Text(stringResource(R.string.cancel))
             }
         }
     )
@@ -290,15 +292,16 @@ private fun ClearPasswordDialog(
     onPasswordCleared: () -> Unit,
     onChangePassword: () -> Unit
 ) {
+    val context = LocalContext.current
     var currentPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("密码管理") },
+        title = { Text(stringResource(R.string.settings_manage_password_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("请输入当前密码以继续操作")
+                Text(stringResource(R.string.settings_enter_current_password))
                 
                 OutlinedTextField(
                     value = currentPassword,
@@ -306,7 +309,7 @@ private fun ClearPasswordDialog(
                         currentPassword = it
                         errorMessage = null
                     },
-                    label = { Text("当前密码") },
+                    label = { Text(stringResource(R.string.settings_current_password)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -328,26 +331,26 @@ private fun ClearPasswordDialog(
                     if (securityManager.verifyPassword(currentPassword)) {
                         onPasswordCleared()
                     } else {
-                        errorMessage = "密码错误"
+                        errorMessage = context.getString(R.string.lock_error_wrong_password)
                     }
                 }) {
-                    Text("清除密码", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.settings_clear_password_action), color = MaterialTheme.colorScheme.error)
                 }
                 
                 Button(onClick = {
                     if (securityManager.verifyPassword(currentPassword)) {
                         onChangePassword()
                     } else {
-                        errorMessage = "密码错误"
+                        errorMessage = context.getString(R.string.lock_error_wrong_password)
                     }
                 }) {
-                    Text("修改密码")
+                    Text(stringResource(R.string.settings_change_password_action))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("取消")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

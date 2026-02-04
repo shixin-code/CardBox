@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -79,14 +80,14 @@ fun AddCardScreen(
     // Handle Events
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
-            Toast.makeText(context, "保存成功", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.add_card_save_success), Toast.LENGTH_SHORT).show()
             onSaveSuccess()
         }
     }
 
     LaunchedEffect(uiState.isDeleted) {
         if (uiState.isDeleted) {
-            Toast.makeText(context, "删除成功", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.add_card_delete_success), Toast.LENGTH_SHORT).show()
             onDeleteSuccess()
         }
     }
@@ -116,7 +117,7 @@ fun AddCardScreen(
                 showAddBankDialog = true 
             },
             onManageBankClick = { 
-                Toast.makeText(context, "管理银行功能暂未开放", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.msg_manage_banks_not_implemented), Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -125,16 +126,16 @@ fun AddCardScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(text = if (uiState.cardId != null) "编辑卡片" else "添加卡片")
+                    Text(text = if (uiState.cardId != null) stringResource(R.string.title_edit_card) else stringResource(R.string.title_add_card))
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.saveCard() }) {
-                        Icon(Icons.Default.Check, contentDescription = "Save")
+                        Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -155,13 +156,13 @@ fun AddCardScreen(
                 // Construct temporary card for preview
                 val previewCard = Card(
                     id = 0,
-                    name = uiState.name.ifEmpty { "Card Name" },
+                    name = uiState.name.ifEmpty { stringResource(R.string.preview_card_name) },
                     cardNumber = uiState.cardNumber.ifEmpty { "0000 0000 0000 0000" },
                     cardType = uiState.cardType,
                     cardBrand = uiState.cardBrand,
                     bankId = uiState.selectedBank?.id,
-                    holderName = uiState.holderName.ifEmpty { "HOLDER NAME" },
-                    expiryDate = uiState.expiryDate.ifEmpty { "MM/YY" },
+                    holderName = uiState.holderName.ifEmpty { stringResource(R.string.preview_holder_name) },
+                    expiryDate = uiState.expiryDate.ifEmpty { stringResource(R.string.preview_expiry_date) },
                     cvv = uiState.cvv,
                     tags = emptyList(), // Not shown in preview usually
                     createdAt = 0L,
@@ -176,7 +177,7 @@ fun AddCardScreen(
             OutlinedTextField(
                 value = uiState.name,
                 onValueChange = viewModel::updateName,
-                label = { Text("卡片名称") },
+                label = { Text(stringResource(R.string.label_card_name)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -187,7 +188,7 @@ fun AddCardScreen(
             OutlinedTextField(
                 value = uiState.cardNumber,
                 onValueChange = viewModel::updateCardNumber,
-                label = { Text("卡号") },
+                label = { Text(stringResource(R.string.label_card_number)) },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
@@ -200,7 +201,7 @@ fun AddCardScreen(
                 OutlinedTextField(
                     value = uiState.expiryDate,
                     onValueChange = viewModel::updateExpiryDate,
-                    label = { Text("有效期 (MM/YY)") },
+                    label = { Text(stringResource(R.string.label_expiry_date_format)) },
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
@@ -210,7 +211,7 @@ fun AddCardScreen(
                 OutlinedTextField(
                     value = uiState.cvv,
                     onValueChange = viewModel::updateCvv,
-                    label = { Text("CVV") },
+                    label = { Text(stringResource(R.string.label_cvv)) },
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     visualTransformation = if (isCvvVisible) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
@@ -220,7 +221,7 @@ fun AddCardScreen(
                                 painter = painterResource(
                                     id = if (isCvvVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
                                 ),
-                                contentDescription = if (isCvvVisible) "Hide CVV" else "Show CVV",
+                                contentDescription = if (isCvvVisible) stringResource(R.string.cd_hide_cvv) else stringResource(R.string.cd_show_cvv),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -235,7 +236,7 @@ fun AddCardScreen(
             OutlinedTextField(
                 value = uiState.holderName,
                 onValueChange = viewModel::updateHolderName,
-                label = { Text("持卡人姓名") },
+                label = { Text(stringResource(R.string.label_holder_name)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -247,7 +248,7 @@ fun AddCardScreen(
                 OutlinedTextField(
                     value = uiState.selectedBank?.name ?: "",
                     onValueChange = {},
-                    label = { Text("所属银行") },
+                    label = { Text(stringResource(R.string.label_bank)) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = false, 
                     readOnly = true,
@@ -287,12 +288,12 @@ fun AddCardScreen(
             // Credit Card Specifics
             if (uiState.cardType == CardType.CREDIT) {
                 Spacer(modifier = Modifier.height(24.dp))
-                Text("账务设置", style = MaterialTheme.typography.labelLarge, color = Primary)
+                Text(stringResource(R.string.label_billing_settings), style = MaterialTheme.typography.labelLarge, color = Primary)
                 
                 OutlinedTextField(
                     value = uiState.creditLimit,
                     onValueChange = viewModel::updateCreditLimit,
-                    label = { Text("信用额度") },
+                    label = { Text(stringResource(R.string.label_credit_limit)) },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     prefix = { Text("¥ ") }
@@ -302,18 +303,18 @@ fun AddCardScreen(
                     OutlinedTextField(
                         value = uiState.billingDay,
                         onValueChange = viewModel::updateBillingDay,
-                        label = { Text("账单日") },
+                        label = { Text(stringResource(R.string.label_billing_day)) },
                         modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        suffix = { Text("日") }
+                        suffix = { Text(stringResource(R.string.suffix_day)) }
                     )
                     OutlinedTextField(
                         value = uiState.dueDay,
                         onValueChange = viewModel::updateDueDay,
-                        label = { Text("还款日") },
+                        label = { Text(stringResource(R.string.label_due_day)) },
                         modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        suffix = { Text("日") }
+                        suffix = { Text(stringResource(R.string.suffix_day)) }
                     )
                 }
             }
@@ -322,11 +323,11 @@ fun AddCardScreen(
             
             // Tags
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("标签", style = MaterialTheme.typography.labelLarge, color = Primary)
+                Text(stringResource(R.string.label_tags), style = MaterialTheme.typography.labelLarge, color = Primary)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { showAddTagDialog = true }) {
                     Icon(Icons.Default.Add, null)
-                    Text("添加标签")
+                    Text(stringResource(R.string.add_tag))
                 }
             }
             
@@ -360,7 +361,7 @@ fun AddCardScreen(
                 ) {
                     Icon(Icons.Default.Delete, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("删除卡片")
+                    Text(stringResource(R.string.delete_card))
                 }
             }
             
@@ -383,8 +384,8 @@ fun AddCardScreen(
     if (showDeleteConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmDialog = false },
-            title = { Text("删除卡片") },
-            text = { Text("确定要删除这张卡片吗？此操作不可撤销。") },
+            title = { Text(stringResource(R.string.delete_card)) },
+            text = { Text(stringResource(R.string.delete_card_confirm_message)) },
             confirmButton = {
                 Button(
                     onClick = { 
@@ -393,12 +394,12 @@ fun AddCardScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("删除")
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmDialog = false }) {
-                    Text("取消")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -409,12 +410,12 @@ fun AddCardScreen(
         var bankName by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddBankDialog = false },
-            title = { Text("添加银行") },
+            title = { Text(stringResource(R.string.add_bank)) },
             text = {
                 OutlinedTextField(
                     value = bankName,
                     onValueChange = { bankName = it },
-                    label = { Text("银行名称") },
+                    label = { Text(stringResource(R.string.label_bank_name)) },
                     singleLine = true
                 )
             },
@@ -432,11 +433,11 @@ fun AddCardScreen(
                          showAddBankDialog = false
                     }
                 }) {
-                    Text("确定")
+                    Text(stringResource(R.string.confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showAddBankDialog = false }) { Text("取消") }
+                TextButton(onClick = { showAddBankDialog = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -452,20 +453,20 @@ fun AddTagDialog(
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("添加标签") },
+        title = { Text(stringResource(R.string.add_tag)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    label = { Text("标签名称") },
+                    label = { Text(stringResource(R.string.label_tag_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 
                 if (availableTags.isNotEmpty()) {
                     Text(
-                        text = "常用标签",
+                        text = stringResource(R.string.common_tags),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 4.dp)
@@ -492,11 +493,11 @@ fun AddTagDialog(
         },
         confirmButton = {
             Button(onClick = { if (text.isNotBlank()) onTagAdded(text) }) {
-                Text("确定")
+                Text(stringResource(R.string.confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

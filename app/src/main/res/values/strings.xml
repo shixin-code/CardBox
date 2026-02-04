@@ -1,119 +1,229 @@
 <resources>
-    <string name="app_name">卡包</string>
+    <string name="app_name">CardBox</string>
     
     <!-- Navigation -->
-    <string name="first_fragment_label">卡片列表</string>
-    <string name="second_fragment_label">卡片详情</string>
-    <string name="title_my_cards">我的卡片</string>
-    <string name="title_card_detail">卡片详情</string>
-    <string name="title_credit_card_detail">信用卡详情</string>
-    <string name="title_debit_card_detail">储蓄卡详情</string>
-    <string name="title_add_card">添加卡片</string>
-    <string name="title_scan_card">扫描新卡</string>
-    <string name="title_settings">设置</string>
+    <string name="first_fragment_label">Card List</string>
+    <string name="second_fragment_label">Card Detail</string>
+    <string name="title_my_cards">My Cards</string>
+    <string name="title_card_detail">Card Detail</string>
+    <string name="title_credit_card_detail">Credit Card Detail</string>
+    <string name="title_debit_card_detail">Debit Card Detail</string>
+    <string name="title_add_card">Add Card</string>
+    <string name="title_scan_card">Scan New Card</string>
+    <string name="title_settings">Settings</string>
     
-    <!-- Auth Screen -->
-    <string name="auth_title">解锁您的卡包</string>
-    <string name="auth_subtitle">请验证指纹以继续</string>
-    <string name="auth_fingerprint_ready">指纹感应已开启</string>
-    <string name="auth_use_password">使用密码验证</string>
-    <string name="auth_login_problem">登录遇到问题？</string>
-    <string name="auth_biometric_prompt_title">身份验证</string>
-    <string name="auth_biometric_prompt_subtitle">请验证您的身份以访问卡包</string>
-    <string name="auth_biometric_prompt_negative">使用密码</string>
+    <!-- Auth Screen (Legacy/Lock) -->
+    <string name="auth_title">Unlock CardBox</string>
+    <string name="auth_subtitle">Verify fingerprint to continue</string>
+    <string name="auth_fingerprint_ready">Fingerprint sensor ready</string>
+    <string name="auth_use_password">Use Password</string>
+    <string name="auth_login_problem">Trouble logging in?</string>
+    <string name="auth_biometric_prompt_title">Authentication</string>
+    <string name="auth_biometric_prompt_subtitle">Verify your identity to access CardBox</string>
+    <string name="auth_biometric_prompt_negative">Use Password</string>
+    
+    <!-- Lock Screen (New) -->
+    <string name="lock_screen_title">CardBox Locked</string>
+    <string name="lock_screen_subtitle">Enter password to unlock</string>
+    <string name="lock_password_hint">Enter Password</string>
+    <string name="lock_confirm">Confirm</string>
+    <string name="lock_error_wrong_password">Incorrect password</string>
+    <string name="lock_use_fingerprint">Unlock with Fingerprint</string>
+    <string name="lock_biometric_fail">Authentication failed: %s</string>
+    <string name="lock_biometric_nomatch">Fingerprint did not match</string>
+    <string name="lock_biometric_title">Fingerprint Unlock</string>
+    <string name="lock_biometric_subtitle">Verify to unlock CardBox</string>
+    <string name="lock_biometric_negative">Use Password</string>
     
     <!-- Card List Screen -->
-    <string name="search_cards">搜索卡片</string>
-    <string name="filter_all">全部</string>
-    <string name="filter_personal">个人</string>
-    <string name="filter_work">工作</string>
-    <string name="edit">编辑</string>
-    <string name="done">完成</string>
-    <string name="delete">删除</string>
-    <string name="move_to_tag">移动到标签</string>
+    <string name="search_cards">Search Cards</string>
+    <string name="filter_all">All</string>
+    <string name="filter_personal">Personal</string>
+    <string name="filter_work">Work</string>
+    <string name="edit">Edit</string>
+    <string name="done">Done</string>
+    <string name="delete">Delete</string>
+    <string name="move_to_tag">Move to Tag</string>
     
     <!-- Drawer Menu -->
-    <string name="drawer_title">我的金库</string>
-    <string name="drawer_subtitle">安全加密保护中</string>
-    <string name="drawer_section_banks">银行</string>
-    <string name="drawer_section_tags">标签</string>
-    <string name="tag_personal_cards">个人卡片</string>
-    <string name="tag_work">商务工作</string>
-    <string name="tag_shopping">日常购物</string>
+    <string name="drawer_title">My Vault</string>
+    <string name="drawer_subtitle">Securely Encrypted</string>
+    <string name="drawer_section_banks">Banks</string>
+    <string name="drawer_section_tags">Tags</string>
+    <string name="tag_personal_cards">Personal Cards</string>
+    <string name="tag_work">Business</string>
+    <string name="tag_shopping">Shopping</string>
     
     <!-- Card Types -->
-    <string name="card_type_credit">信用卡</string>
-    <string name="card_type_debit">储蓄卡</string>
+    <string name="card_type_credit">Credit Card</string>
+    <string name="card_type_debit">Debit Card</string>
     
     <!-- Card Detail Screen -->
-    <string name="label_card_name">卡片名称</string>
-    <string name="label_bank">所属银行</string>
-    <string name="label_card_number">卡号</string>
-    <string name="label_expiry_date">有效期</string>
+    <string name="label_card_name">Card Name</string>
+    <string name="label_bank">Bank</string>
+    <string name="label_card_number">Card Number</string>
+    <string name="label_expiry_date">Expiry Date</string>
     <string name="label_cvv">CVV</string>
-    <string name="label_holder_name">持卡人姓名</string>
-    <string name="label_card_sensitive_info">卡片敏感信息</string>
-    <string name="label_billing_settings">账务设置</string>
-    <string name="label_credit_limit">信用额度</string>
-    <string name="label_billing_day">账单日</string>
-    <string name="label_due_day">还款截止日</string>
-    <string name="label_card_tags">卡片标签</string>
-    <string name="format_billing_day">每月%d日</string>
+    <string name="label_holder_name">Holder Name</string>
+    <string name="label_card_sensitive_info">Sensitive Info</string>
+    <string name="label_billing_settings">Billing Settings</string>
+    <string name="label_credit_limit">Credit Limit</string>
+    <string name="label_billing_day">Billing Day</string>
+    <string name="label_due_day">Due Day</string>
+    <string name="label_card_tags">Card Tags</string>
+    <string name="format_billing_day">Every %dth</string>
     <string name="format_card_number_mask">•••• %s</string>
     <string name="format_cvv_hidden">•••</string>
-    <string name="delete_card">删除卡片</string>
+    <string name="delete_card">Delete Card</string>
     
     <!-- Card Status -->
-    <string name="status_due_date">%s 到期还款</string>
-    <string name="status_balance">可用余额: %s</string>
-    <string name="status_auto_pay_enabled">已启用自动还款</string>
+    <string name="status_due_date">Due on %s</string>
+    <string name="status_balance">Balance: %s</string>
+    <string name="status_auto_pay_enabled">Auto Pay Enabled</string>
     
     <!-- Add Card Screen -->
-    <string name="add_credit_card">添加信用卡</string>
-    <string name="add_debit_card">添加储蓄卡</string>
-    <string name="hint_card_name">请输入卡片名称</string>
-    <string name="hint_card_number">请输入卡号</string>
+    <string name="add_credit_card">Add Credit Card</string>
+    <string name="add_debit_card">Add Debit Card</string>
+    <string name="hint_card_name">Enter card name</string>
+    <string name="hint_card_number">Enter card number</string>
     <string name="hint_expiry_date">MM/YY</string>
     <string name="hint_cvv">CVV</string>
-    <string name="hint_holder_name">请输入持卡人姓名</string>
-    <string name="hint_credit_limit">请输入信用额度</string>
-    <string name="save">保存</string>
-    <string name="cancel">取消</string>
+    <string name="hint_holder_name">Enter holder name</string>
+    <string name="hint_credit_limit">Enter credit limit</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
     
     <!-- Scan Card Screen -->
-    <string name="scan_recognizing">正在识别...</string>
-    <string name="scan_hint">请将卡片置于框内</string>
-    <string name="scan_manual_input">手动输入</string>
-    <string name="scan_manual_input_desc">直接输入卡号</string>
-    <string name="scan_from_gallery">从相册选择</string>
-    <string name="scan_from_gallery_desc">上传卡片照片</string>
+    <string name="scan_recognizing">Recognizing...</string>
+    <string name="scan_hint">Position card within frame</string>
+    <string name="scan_manual_input">Manual Input</string>
+    <string name="scan_manual_input_desc">Enter number manually</string>
+    <string name="scan_from_gallery">Select from Gallery</string>
+    <string name="scan_from_gallery_desc">Upload card image</string>
     
     <!-- Actions -->
-    <string name="action_copy">复制</string>
-    <string name="action_show">显示</string>
-    <string name="action_hide">隐藏</string>
-    <string name="action_settings">设置</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_show">Show</string>
+    <string name="action_hide">Hide</string>
+    <string name="action_settings">Settings</string>
     
     <!-- Messages -->
-    <string name="msg_copied_to_clipboard">已复制到剪贴板</string>
-    <string name="msg_card_saved">卡片已保存</string>
-    <string name="msg_card_deleted">卡片已删除</string>
-    <string name="msg_scan_failed">扫描失败，请重试</string>
+    <string name="msg_copied_to_clipboard">Copied to clipboard</string>
+    <string name="msg_card_saved">Card saved</string>
+    <string name="msg_card_deleted">Card deleted</string>
+    <string name="msg_scan_failed">Scan failed, please retry</string>
     
     <!-- Banks (Sample) -->
-    <string name="bank_cmb">招商银行</string>
-    <string name="bank_icbc">工商银行</string>
-    <string name="bank_ccb">建设银行</string>
-    <string name="bank_abc">农业银行</string>
-    <string name="bank_boc">中国银行</string>
+    <string name="bank_cmb">CMB</string>
+    <string name="bank_icbc">ICBC</string>
+    <string name="bank_ccb">CCB</string>
+    <string name="bank_abc">ABC</string>
+    <string name="bank_boc">BOC</string>
     
     <!-- Accessibility -->
-    <string name="cd_card_icon">卡片图标</string>
-    <string name="cd_bank_icon">银行图标</string>
-    <string name="cd_copy_button">复制</string>
-    <string name="cd_show_cvv">显示CVV</string>
-    <string name="cd_add_card">添加卡片</string>
-    <string name="cd_open_drawer">打开菜单</string>
-    <string name="cd_back">返回</string>
-    <string name="cd_flash_light">闪光灯</string>
+    <string name="cd_card_icon">Card Icon</string>
+    <string name="cd_bank_icon">Bank Icon</string>
+    <string name="cd_copy_button">Copy</string>
+    <string name="cd_show_cvv">Show CVV</string>
+    <string name="cd_add_card">Add Card</string>
+    <string name="cd_open_drawer">Open Menu</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_flash_light">Flashlight</string>
+    <string name="cd_lock_app">Lock App</string>
+    <string name="cd_close_selection">Close Selection</string>
+    <string name="cd_select_all">Select All</string>
+    <string name="cd_deselect_all">Deselect All</string>
+    <string name="cd_delete">Delete</string>
+    
+    <!-- Card List Screen (New) -->
+    <string name="selection_title_template">%d Selected</string>
+    <string name="delete_dialog_message_template">Delete %d selected cards?</string>
+    <string name="empty_state_message">No cards, tap + to add</string>
+    
+    <!-- Settings Screen (New) -->
+    <string name="settings_section_display">Display</string>
+    <string name="settings_dark_mode">Dark Theme</string>
+    <string name="settings_dark_mode_desc">Use dark background to reduce eye strain</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_set_password">Set Password</string>
+    <string name="settings_change_clear_password">Change/Clear Password</string>
+    <string name="settings_set_password_desc">Require password on app launch</string>
+    <string name="settings_has_password_desc">Password protection enabled</string>
+    <string name="settings_enable_fingerprint">Enable Fingerprint Unlock</string>
+    <string name="settings_fingerprint_need_password">Password required first</string>
+    <string name="settings_fingerprint_unavailable">Device not supported</string>
+    <string name="settings_fingerprint_desc">Use fingerprint for quick unlock</string>
+    <string name="settings_fingerprint_enabled_toast">Fingerprint unlock enabled</string>
+    <string name="settings_verify_fingerprint_title">Verify Fingerprint</string>
+    <string name="settings_verify_fingerprint_subtitle">Verify to enable fingerprint unlock</string>
+    <string name="settings_password_set_toast">Password set</string>
+    <string name="settings_password_cleared_toast">Password cleared</string>
+    <string name="settings_setup_password_title">Set Password</string>
+    <string name="settings_input_password">Enter Password</string>
+    <string name="settings_confirm_password">Confirm Password</string>
+    <string name="settings_error_password_length">Password must be at least 4 digits</string>
+    <string name="settings_error_password_mismatch">Passwords do not match</string>
+    <string name="settings_manage_password_title">Manage Password</string>
+    <string name="settings_enter_current_password">Enter current password to continue</string>
+    <string name="settings_current_password">Current Password</string>
+    <string name="settings_clear_password_action">Clear Password</string>
+    <string name="settings_change_password_action">Change Password</string>
+    <string name="confirm">Confirm</string>
+    
+    <!-- Add Card Screen (New) -->
+    <string name="add_card_save_success">Card saved successfully</string>
+    <string name="add_card_delete_success">Card deleted successfully</string>
+    <string name="msg_manage_banks_not_implemented">Bank management not implemented yet</string>
+    <string name="title_edit_card">Edit Card</string>
+    <string name="label_expiry_date_format">Expiry Date (MM/YY)</string>
+    <string name="cd_hide_cvv">Hide CVV</string>
+    <string name="suffix_day"></string>
+    <string name="label_tags">Tags</string>
+    <string name="add_tag">Add Tag</string>
+    <string name="add_bank">Add Bank</string>
+    <string name="label_bank_name">Bank Name</string>
+    <string name="delete_card_confirm_message">Are you sure you want to delete this card? This action cannot be undone.</string>
+    <string name="common_tags">Common Tags</string>
+    <string name="label_tag_name">Tag Name</string>
+    <string name="preview_holder_name">HOLDER NAME</string>
+    
+    <!-- Card Detail Screen (New) -->
+    <string name="val_not_set">Not Set</string>
+    <string name="msg_card_not_found">Card not found</string>
+    
+    <!-- Filter Sort Bar (New) -->
+    <string name="sort_filter_type">Type</string>
+    <string name="label_bank_short">Bank</string>
+    <string name="cd_sort">Sort</string>
+    <string name="sort_default">Default</string>
+    <string name="sort_billing_day_asc">Billing Day (Asc)</string>
+    <string name="sort_billing_day_desc">Billing Day (Desc)</string>
+    <string name="sort_due_day_asc">Due Day (Asc)</string>
+    <string name="sort_due_day_desc">Due Day (Desc)</string>
+    
+    <!-- Scan Card Screen (New) -->
+    <string name="scan_permission_denied">Camera permission required to scan cards</string>
+    <string name="scan_flash_not_supported">Device does not support flash</string>
+    <string name="cd_flash">Flash</string>
+    <string name="scan_instruction">Place card inside frame</string>
+    <string name="scan_manual_input_title">Enter card number manually</string>
+    <string name="scan_manual_input_subtitle">Cannot scan or card not available</string>
+    <string name="scan_gallery_title">Select from Gallery</string>
+    <string name="scan_gallery_subtitle">Recognize bank card from photos</string>
+    <string name="msg_gallery_coming_soon">Gallery selection coming soon</string>
+    
+    <!-- Components (New) -->
+    <string name="dialog_title_select_card_type">Select Card Type</string>
+    <string name="desc_card_type_credit">Add credit card and manage bills</string>
+    <string name="desc_card_type_debit">Add debit card and manage balance</string>
+    <string name="dialog_title_select_bank">Select Bank</string>
+    <string name="cd_manage_banks">Manage Banks</string>
+    <string name="hint_search_bank">Search Bank</string>
+    <string name="cd_add_bank">Add Bank</string>
+    <string name="drawer_app_title">My Vault</string>
+    <string name="drawer_security_status">Secured &amp; Encrypted</string>
+    <string name="drawer_item_settings">Settings</string>
+    <string name="preview_card_name">Card Name</string>
+    <string name="preview_expiry_date">MM/YY</string>
+    <string name="header_sensitive_info">Sensitive Info</string>
 </resources>

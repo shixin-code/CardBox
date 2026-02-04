@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -95,14 +96,14 @@ fun CardDetailContent(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (card?.cardType == CardType.CREDIT) "信用卡详情" else "储蓄卡详情"
+                        text = if (card?.cardType == CardType.CREDIT) stringResource(R.string.title_credit_card_detail) else stringResource(R.string.title_debit_card_detail)
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.cd_back)
                         )
                     }
                 },
@@ -110,7 +111,7 @@ fun CardDetailContent(
                     IconButton(onClick = onEditClick) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_edit), // Or native icon
-                            contentDescription = "Edit"
+                            contentDescription = stringResource(R.string.edit)
                         )
                     }
                 },
@@ -144,12 +145,12 @@ fun CardDetailContent(
                 // Basic Info Card
                 InfoCard {
                     DetailRow(
-                        label = "卡片名称",
+                        label = stringResource(R.string.label_card_name),
                         value = card.name
                     )
                     Divider()
                     
-                    val bankName = bank?.name ?: "未设置"
+                    val bankName = bank?.name ?: stringResource(R.string.val_not_set)
                     val bankIconResId = remember(bank) {
                         if (bank?.iconResName != null) {
                             context.resources.getIdentifier(
@@ -163,7 +164,7 @@ fun CardDetailContent(
                     }
                     
                     IconDetailRow(
-                        label = "所属银行",
+                        label = stringResource(R.string.label_bank),
                         value = bankName,
                         iconResId = bankIconResId
                     )
@@ -173,26 +174,26 @@ fun CardDetailContent(
                 
                 // Sensitive Info Card
                 InfoCard {
-                    SectionHeader(title = "敏感信息")
+                    SectionHeader(title = stringResource(R.string.header_sensitive_info))
                     
                     CopyableDetailRow(
-                        label = "卡号",
+                        label = stringResource(R.string.label_card_number),
                         value = card.cardNumber.chunked(4).joinToString(" "),
-                        onCopyClick = { copyToClipboard(context, "卡号", card.cardNumber) }
+                        onCopyClick = { copyToClipboard(context, context.getString(R.string.label_card_number), card.cardNumber) }
                     )
                     
                     Divider()
                     
                     Row {
                         DetailRow(
-                            label = "有效期",
+                            label = stringResource(R.string.label_expiry_date),
                             value = card.expiryDate,
                             modifier = Modifier.weight(1f)
                         )
                         
                         var isCvvVisible by remember { mutableStateOf(false) }
                         ToggleDetailRow(
-                            label = "CVV",
+                            label = stringResource(R.string.label_cvv),
                             value = card.cvv,
                             isVisible = isCvvVisible,
                             onToggleClick = { isCvvVisible = !isCvvVisible },
@@ -203,9 +204,9 @@ fun CardDetailContent(
                     Divider()
                     
                     CopyableDetailRow(
-                        label = "持卡人姓名",
+                        label = stringResource(R.string.label_holder_name),
                         value = card.holderName,
-                        onCopyClick = { copyToClipboard(context, "持卡人姓名", card.holderName) }
+                        onCopyClick = { copyToClipboard(context, context.getString(R.string.label_holder_name), card.holderName) }
                     )
                 }
                 
@@ -213,24 +214,24 @@ fun CardDetailContent(
                 if (card.cardType == CardType.CREDIT) {
                     Spacer(modifier = Modifier.height(12.dp))
                     InfoCard {
-                        SectionHeader("账务设置")
+                        SectionHeader(stringResource(R.string.label_billing_settings))
                         
                         DetailRow(
-                            label = "信用额度",
-                            value = card.creditLimit?.let { "¥${String.format("%,.2f", it)}" } ?: "未设置"
+                            label = stringResource(R.string.label_credit_limit),
+                            value = card.creditLimit?.let { "¥${String.format("%,.2f", it)}" } ?: stringResource(R.string.val_not_set)
                         )
                         
                         Divider()
                         
                         Row {
                             DetailRow(
-                                label = "账单日",
-                                value = card.billingDay?.toString() ?: "未设置",
+                                label = stringResource(R.string.label_billing_day),
+                                value = card.billingDay?.toString() ?: stringResource(R.string.val_not_set),
                                 modifier = Modifier.weight(1f)
                             )
                             DetailRow(
-                                label = "还款日",
-                                value = card.dueDay?.toString() ?: "未设置",
+                                label = stringResource(R.string.label_due_day),
+                                value = card.dueDay?.toString() ?: stringResource(R.string.val_not_set),
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -241,7 +242,7 @@ fun CardDetailContent(
                 if (card.tags.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
                     InfoCard {
-                        SectionHeader("标签")
+                        SectionHeader(stringResource(R.string.label_tags))
                         Row(modifier = Modifier.padding(top = 8.dp)) {
                              // Simple flow row or just logical row (tags usually wrapped)
                              // For simplicity just listing them or first few?
@@ -277,7 +278,7 @@ fun CardDetailContent(
         } else if (!isLoading) {
             // Error or deleted
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Card not found")
+                Text(stringResource(R.string.msg_card_not_found))
             }
         }
     }
@@ -320,7 +321,7 @@ private fun copyToClipboard(context: Context, label: String, value: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
     val clip = android.content.ClipData.newPlainText(label, value)
     clipboard.setPrimaryClip(clip)
-    Toast.makeText(context, "已复制到剪贴板", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.msg_copied_to_clipboard), Toast.LENGTH_SHORT).show()
 }
 
 @Composable
