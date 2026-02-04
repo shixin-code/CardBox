@@ -67,7 +67,6 @@ fun CardItem(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 12.dp)
             .combinedClickable(
                 onClick = {
                     if (isEditMode) {

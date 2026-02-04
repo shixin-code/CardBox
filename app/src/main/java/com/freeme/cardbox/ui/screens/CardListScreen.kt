@@ -153,7 +153,7 @@ fun CardListScreen(
                                 .verticalScroll(rememberScrollState())
                                 .heightIn(min = minHeight)
                                 .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp) // Spaced for card items
+                            verticalArrangement = Arrangement.spacedBy(8.dp) // Even more compact spacing
                         ) {
                             uiState.cards.forEach { card ->
                                 val bank = uiState.banks[card.bankId]
