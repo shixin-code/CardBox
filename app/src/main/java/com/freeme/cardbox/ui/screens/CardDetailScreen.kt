@@ -259,7 +259,12 @@ fun CardDetailContent(
                                  items(card.tags.size) { index ->
                                      SuggestionChip(
                                          onClick = {},
-                                         label = { Text(card.tags[index]) }
+                                         label = { Text(card.tags[index]) },
+                                         border = null,
+                                         colors = androidx.compose.material3.SuggestionChipDefaults.suggestionChipColors(
+                                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                             labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                         )
                                      )
                                  }
                              }

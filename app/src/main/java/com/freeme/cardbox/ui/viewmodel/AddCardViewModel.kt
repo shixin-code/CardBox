@@ -42,7 +42,8 @@ data class AddCardUiState(
     val error: String? = null,
     val isSaved: Boolean = false,
     val isDeleted: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val allAvailableTags: List<String> = emptyList()
 )
 
 class AddCardViewModel(
@@ -57,8 +58,18 @@ class AddCardViewModel(
 
     init {
         loadBanks()
+        loadAllTags()
         if (initialCardId != null && initialCardId > 0) {
             loadCard(initialCardId)
+        }
+    }
+
+    private fun loadAllTags() {
+        viewModelScope.launch {
+            cardRepository.getAllCards().collect { cards ->
+                val allTags = cards.flatMap { it.tags }.distinct().sorted()
+                _uiState.value = _uiState.value.copy(allAvailableTags = allTags)
+            }
         }
     }
 

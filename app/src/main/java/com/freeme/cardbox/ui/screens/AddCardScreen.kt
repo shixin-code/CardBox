@@ -340,7 +340,13 @@ fun AddCardScreen(
                         selected = true,
                         onClick = { viewModel.removeTag(tag) },
                         label = { Text(tag) },
-                        trailingIcon = { Icon(Icons.Default.Close, null) }
+                        trailingIcon = { Icon(Icons.Default.Close, null, modifier = Modifier.size(16.dp)) },
+                        border = null,
+                        colors = androidx.compose.material3.InputChipDefaults.inputChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                            selectedLabelColor = MaterialTheme.colorScheme.primary,
+                            selectedTrailingIconColor = MaterialTheme.colorScheme.primary
+                        )
                     )
                 }
             }
@@ -365,6 +371,7 @@ fun AddCardScreen(
     // Dialogs
     if (showAddTagDialog) {
         AddTagDialog(
+            availableTags = uiState.allAvailableTags,
             onDismiss = { showAddTagDialog = false },
             onTagAdded = { 
                 viewModel.addTag(it) 
@@ -435,19 +442,53 @@ fun AddCardScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AddTagDialog(onDismiss: () -> Unit, onTagAdded: (String) -> Unit) {
+fun AddTagDialog(
+    availableTags: List<String>,
+    onDismiss: () -> Unit, 
+    onTagAdded: (String) -> Unit
+) {
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("添加标签") },
         text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                label = { Text("标签名称") },
-                singleLine = true
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = { Text("标签名称") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                
+                if (availableTags.isNotEmpty()) {
+                    Text(
+                        text = "常用标签",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        availableTags.forEach { tag ->
+                            androidx.compose.material3.SuggestionChip(
+                                onClick = { onTagAdded(tag) },
+                                label = { Text(tag) },
+                                border = null,
+                                colors = androidx.compose.material3.SuggestionChipDefaults.suggestionChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    }
+                }
+            }
         },
         confirmButton = {
             Button(onClick = { if (text.isNotBlank()) onTagAdded(text) }) {
