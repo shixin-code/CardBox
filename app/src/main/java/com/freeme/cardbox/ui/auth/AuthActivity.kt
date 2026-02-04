@@ -26,7 +26,7 @@ class AuthActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         
         // 如果本次会话已验证，直接进入主界面
-        if (AppConfig.isSessionAuthenticated) {
+        if (AppConfig.isSessionAuthenticated.value) {
             navigateToMain()
             return
         }
@@ -64,7 +64,7 @@ class AuthActivity : AppCompatActivity() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
                     // 验证成功，记录状态并进入主界面
-                    AppConfig.isSessionAuthenticated = true
+                    AppConfig.setAuthenticated(true)
                     navigateToMain()
                 }
 

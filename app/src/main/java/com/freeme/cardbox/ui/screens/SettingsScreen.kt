@@ -57,6 +57,10 @@ import com.freeme.cardbox.ui.theme.Primary
 import com.freeme.cardbox.ui.theme.TextHint
 import com.freeme.cardbox.util.SecurityManager
 import com.freeme.cardbox.util.LanguageManager
+import com.freeme.cardbox.BuildConfig
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,9 +79,12 @@ fun SettingsScreen(
     // Dialog states
     var showPasswordDialog by remember { mutableStateOf(false) }
     var showClearPasswordDialog by remember { mutableStateOf(false) }
+
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showAutoLockDialog by remember { mutableStateOf(false) }
     
-    // Check biometric availability
+    // Auto Lock State
+    var autoLockTimeout by remember { mutableStateOf(securityManager.getAutoLockTimeout()) }
     val biometricManager = remember { BiometricManager.from(context) }
     val canUseBiometric = remember {
         biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == 
@@ -146,6 +153,29 @@ fun SettingsScreen(
                 }
             )
             
+            // Auto Lock Setting (only if password enabled)
+            if (hasPassword) {
+                val timeoutText = when (autoLockTimeout) {
+                    0 -> stringResource(R.string.timeout_immediately)
+                    -1 -> stringResource(R.string.timeout_never)
+                    1 -> stringResource(R.string.timeout_1_min)
+                    else -> stringResource(R.string.settings_auto_lock_desc, "$autoLockTimeout ${stringResource(R.string.timeout_1_min).replace("1 ", "")}")
+                }
+                
+                val timeoutDesc = when (autoLockTimeout) {
+                    0 -> stringResource(R.string.settings_auto_lock_desc_immediately)
+                    -1 -> stringResource(R.string.settings_auto_lock_desc_never)
+                    else -> stringResource(R.string.settings_auto_lock_desc, "$autoLockTimeout")
+                }
+
+                SettingsClickableItem(
+                    icon = R.drawable.ic_timer, // Need to ensure icon exists, or use ic_lock
+                    title = stringResource(R.string.settings_auto_lock_timeout),
+                    subtitle = timeoutDesc,
+                    onClick = { showAutoLockDialog = true }
+                )
+            }
+            
             SettingsSwitchItem(
                 icon = R.drawable.ic_fingerprint,
                 title = stringResource(R.string.settings_enable_fingerprint),
@@ -190,7 +220,27 @@ fun SettingsScreen(
                 }
             )
             
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Version Info
+            val versionName = remember {
+                val baseVersion = BuildConfig.VERSION_NAME
+                if (BuildConfig.DEBUG) {
+                    val sdf = SimpleDateFormat("yyyy.MM.dd.HH:mm", Locale.getDefault())
+                    "$baseVersion-${sdf.format(Date())}"
+                } else {
+                    baseVersion
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_version, versionName),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextHint,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
         }
     }
     
@@ -238,6 +288,61 @@ fun SettingsScreen(
                 showLanguageDialog = false
                 // Recreate activity to apply changes immediately
                 (context as? FragmentActivity)?.recreate()
+            }
+        )
+    }
+
+    
+    // Auto Lock Dialog
+    if (showAutoLockDialog) {
+        val options = listOf(
+            0 to stringResource(R.string.timeout_immediately),
+            1 to stringResource(R.string.timeout_1_min),
+            5 to stringResource(R.string.timeout_5_min),
+            10 to stringResource(R.string.timeout_10_min),
+            30 to stringResource(R.string.timeout_30_min),
+            -1 to stringResource(R.string.timeout_never)
+        )
+        
+        AlertDialog(
+            onDismissRequest = { showAutoLockDialog = false },
+            title = { Text(stringResource(R.string.dialog_title_auto_lock)) },
+            text = {
+                Column {
+                    options.forEach { (value, label) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    securityManager.setAutoLockTimeout(value)
+                                    autoLockTimeout = value
+                                    showAutoLockDialog = false
+                                }
+                                .padding(vertical = 12.dp, horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = (autoLockTimeout == value),
+                                onClick = {
+                                    securityManager.setAutoLockTimeout(value)
+                                    autoLockTimeout = value
+                                    showAutoLockDialog = false
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showAutoLockDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
             }
         )
     }

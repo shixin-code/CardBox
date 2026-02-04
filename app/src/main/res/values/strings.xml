@@ -234,4 +234,20 @@
     <string name="language_system">System Default</string>
     <string name="language_english">English</string>
     <string name="language_chinese">简体中文</string>
+    
+    <!-- Auto Lock Settings -->
+    <string name="settings_auto_lock_timeout">Auto Lock Timeout</string>
+    <string name="settings_auto_lock_desc">App will lock after %s of inactivity</string>
+    <string name="settings_auto_lock_desc_never">App will not auto lock</string>
+    <string name="settings_auto_lock_desc_immediately">App will lock immediately when backgrounded</string>
+    <string name="dialog_title_auto_lock">Auto Lock Timeout</string>
+    <string name="timeout_immediately">Immediately</string>
+    <string name="timeout_1_min">1 minute</string>
+    <string name="timeout_5_min">5 minutes</string>
+    <string name="timeout_10_min">10 minutes</string>
+    <string name="timeout_30_min">30 minutes</string>
+    <string name="timeout_never">Never</string>
+
+    <!-- About / Version -->
+    <string name="settings_version">Version %s</string>
 </resources>

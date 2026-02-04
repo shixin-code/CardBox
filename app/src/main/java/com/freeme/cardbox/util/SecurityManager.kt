@@ -26,6 +26,7 @@ class SecurityManager(context: Context) {
         private const val KEY_PASSWORD = "protection_password"
         private const val KEY_FINGERPRINT_ENABLED = "fingerprint_enabled"
         private const val KEY_LOCK_ENABLED = "lock_enabled"
+        private const val KEY_AUTO_LOCK_TIMEOUT = "auto_lock_timeout" // Values: -1 (Never), 0 (Immediate), >0 (Minutes)
         
         @Volatile
         private var INSTANCE: SecurityManager? = null
@@ -99,5 +100,22 @@ class SecurityManager(context: Context) {
      */
     fun setFingerprintEnabled(enabled: Boolean) {
         securePrefs.edit().putBoolean(KEY_FINGERPRINT_ENABLED, enabled).apply()
+    }
+
+    /**
+     * Get auto lock timeout in minutes.
+     * 0 = Immediately (default)
+     * -1 = Never
+     * >0 = Minutes
+     */
+    fun getAutoLockTimeout(): Int {
+        return securePrefs.getInt(KEY_AUTO_LOCK_TIMEOUT, 0)
+    }
+
+    /**
+     * Set auto lock timeout in minutes.
+     */
+    fun setAutoLockTimeout(minutes: Int) {
+        securePrefs.edit().putInt(KEY_AUTO_LOCK_TIMEOUT, minutes).apply()
     }
 }

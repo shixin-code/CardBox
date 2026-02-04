@@ -2,6 +2,8 @@ package com.freeme.cardbox.ui.navigation
 
 import android.app.Activity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,10 +53,12 @@ fun CardBoxApp() {
     val navController = rememberNavController()
     val context = LocalContext.current
     
-    // Security check
+    // Security check - observe StateFlow
     val securityManager = remember { SecurityManager.getInstance(context) }
-    val needsAuth = remember { securityManager.isLockEnabled() && !AppConfig.isSessionAuthenticated }
-    var isAuthenticated by remember { mutableStateOf(!needsAuth) }
+    val isSessionAuthenticated by AppConfig.isSessionAuthenticated.collectAsState()
+    
+    // Determine if lock is needed
+    val needsLock = securityManager.hasPassword() && !isSessionAuthenticated
     
     // Initialize Repositories
     val database = remember { AppDatabase.getDatabase(context) }
@@ -62,8 +66,20 @@ fun CardBoxApp() {
     val bankRepository = remember { BankRepository(database.bankDao()) }
     
     // Determine start destination based on lock status
-    // Default to autoShowBiometric=true for cold start
-    val startDestination = if (isAuthenticated) Routes.Home else Routes.lock(true)
+    val startDestination = if (needsLock) Routes.lock(true) else Routes.Home
+    
+    // React to authentication state changes - navigate to lock when session expires
+    LaunchedEffect(isSessionAuthenticated) {
+        if (!isSessionAuthenticated && securityManager.hasPassword()) {
+            // Session expired, navigate to lock screen
+            if (!AppConfig.isShowingLockScreen) {
+                AppConfig.isShowingLockScreen = true
+                navController.navigate(Routes.lock(true)) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+        }
+    }
 
     NavHost(navController = navController, startDestination = startDestination) {
         
@@ -81,8 +97,8 @@ fun CardBoxApp() {
             LockScreen(
                 autoShowBiometric = autoShowBiometric,
                 onUnlocked = {
-                    AppConfig.isSessionAuthenticated = true
-                    isAuthenticated = true
+                    AppConfig.setAuthenticated(true)
+                    AppConfig.isShowingLockScreen = false
                     navController.navigate(Routes.Home) {
                         popUpTo(Routes.Lock) { inclusive = true }
                     }
@@ -92,12 +108,6 @@ fun CardBoxApp() {
         
         // Home Screen
         composable(Routes.Home) {
-            // CardListViewModelFactory in the file I just wrote took Context, 
-            // let's double check if I should use the one I modified or the one on disk.
-            // The CardListViewModelFactory on disk (viewed earlier in CardListFragment analysis step)
-            // took Context and created repos internally.
-            // If I rewrote CardListViewModel.kt with my content, it uses Context.
-            // Let's assume it takes Context as I wrote in Step 466.
             val viewModel: CardListViewModel = viewModel(
                 factory = CardListViewModelFactory(context)
             )
@@ -114,8 +124,7 @@ fun CardBoxApp() {
                     navController.navigate(Routes.Settings)
                 },
                 onLockClick = {
-                    AppConfig.isSessionAuthenticated = false
-                    isAuthenticated = false
+                    AppConfig.setAuthenticated(false)
                     navController.navigate(Routes.lock(false)) {
                         popUpTo(0) { inclusive = true }
                     }
