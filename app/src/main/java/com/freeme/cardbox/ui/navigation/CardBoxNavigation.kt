@@ -17,6 +17,7 @@ import com.freeme.cardbox.ui.screens.AddCardScreen
 import com.freeme.cardbox.ui.screens.CardDetailScreen
 import com.freeme.cardbox.ui.screens.CardListScreen
 import com.freeme.cardbox.ui.screens.ScanCardScreen
+import com.freeme.cardbox.ui.screens.SettingsScreen
 import com.freeme.cardbox.ui.viewmodel.AddCardViewModel
 import com.freeme.cardbox.ui.viewmodel.AddCardViewModelFactory
 import com.freeme.cardbox.ui.viewmodel.CardDetailViewModel
@@ -29,6 +30,7 @@ object Routes {
     const val Detail = "detail/{cardId}"
     const val AddEdit = "add_edit?cardId={cardId}&cardType={cardType}"
     const val Scan = "scan"
+    const val Settings = "settings"
 
     fun detail(cardId: Long) = "detail/$cardId"
     fun addCard(cardType: CardType) = "add_edit?cardType=${cardType.name}"
@@ -70,7 +72,7 @@ fun CardBoxApp() {
                     navController.navigate(Routes.addCard(cardType))
                 },
                 onSettingsClick = {
-                    // TODO: Navigate to Settings screen
+                    navController.navigate(Routes.Settings)
                 }
             )
         }
@@ -158,13 +160,13 @@ fun CardBoxApp() {
             ScanCardScreen(
                 onBackClick = { navController.navigateUp() },
                 onManualInputClick = { navController.navigateUp() }
-                // ScanCardScreen currently doesn't have onScanResult?
-                // Let's double check ScanCardScreen source I viewed earlier.
-                // It only had onBackClick and onManualInputClick.
-                // So no result passing yet?
-                // The TODO in ScanCardScreen was "Identify card number and autofill".
-                // If I implemented it, it should leverage savedStateHandle of previousBackStackEntry.
-                // For now, let's keep it as is.
+            )
+        }
+
+        // Settings Screen
+        composable(Routes.Settings) {
+            SettingsScreen(
+                onBackClick = { navController.navigateUp() }
             )
         }
     }
