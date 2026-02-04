@@ -1,5 +1,6 @@
 package com.freeme.cardbox.ui.navigation
 
+import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +33,7 @@ import com.freeme.cardbox.util.AppConfig
 import com.freeme.cardbox.util.SecurityManager
 
 object Routes {
-    const val Lock = "lock"
+    const val Lock = "lock?autoShowBiometric={autoShowBiometric}"
     const val Home = "home"
     const val Detail = "detail/{cardId}"
     const val AddEdit = "add_edit?cardId={cardId}&cardType={cardType}"
@@ -42,6 +43,7 @@ object Routes {
     fun detail(cardId: Long) = "detail/$cardId"
     fun addCard(cardType: CardType) = "add_edit?cardType=${cardType.name}"
     fun editCard(cardId: Long) = "add_edit?cardId=$cardId"
+    fun lock(autoShowBiometric: Boolean = true) = "lock?autoShowBiometric=$autoShowBiometric"
 }
 
 @Composable
@@ -60,13 +62,24 @@ fun CardBoxApp() {
     val bankRepository = remember { BankRepository(database.bankDao()) }
     
     // Determine start destination based on lock status
-    val startDestination = if (isAuthenticated) Routes.Home else Routes.Lock
+    // Default to autoShowBiometric=true for cold start
+    val startDestination = if (isAuthenticated) Routes.Home else Routes.lock(true)
 
     NavHost(navController = navController, startDestination = startDestination) {
         
         // Lock Screen
-        composable(Routes.Lock) {
+        composable(
+            route = Routes.Lock,
+            arguments = listOf(
+                navArgument("autoShowBiometric") { 
+                    type = NavType.BoolType 
+                    defaultValue = true
+                }
+            )
+        ) { backStackEntry ->
+            val autoShowBiometric = backStackEntry.arguments?.getBoolean("autoShowBiometric") ?: true
             LockScreen(
+                autoShowBiometric = autoShowBiometric,
                 onUnlocked = {
                     AppConfig.isSessionAuthenticated = true
                     isAuthenticated = true
@@ -99,6 +112,14 @@ fun CardBoxApp() {
                 },
                 onSettingsClick = {
                     navController.navigate(Routes.Settings)
+                },
+                onLockClick = {
+                    AppConfig.isSessionAuthenticated = false
+                    isAuthenticated = false
+                    navController.navigate(Routes.lock(false)) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                    (context as? Activity)?.moveTaskToBack(true)
                 }
             )
         }

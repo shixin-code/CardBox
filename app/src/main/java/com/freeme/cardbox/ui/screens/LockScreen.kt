@@ -5,6 +5,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,6 +49,7 @@ import com.freeme.cardbox.util.SecurityManager
 
 @Composable
 fun LockScreen(
+    autoShowBiometric: Boolean = true,
     onUnlocked: () -> Unit
 ) {
     val context = LocalContext.current
@@ -64,17 +69,30 @@ fun LockScreen(
     android.util.Log.d("CardBoxLock", "LockScreen init: isFingerprintEnabled(cache)=$isFingerprintEnabled, canUseBiometric=$canUseBiometric")
     
     // Auto-trigger fingerprint on launch if enabled
-    LaunchedEffect(Unit) {
-        val realEnabled = securityManager.isFingerprintEnabled()
-        android.util.Log.d("CardBoxLock", "LaunchedEffect: realEnabled=$realEnabled, canUseBiometric=$canUseBiometric")
-        
-        // Re-check enabled status directly from manager to ensure we have the latest value
-        // ignoring any potentially stale remembered state
-        if (realEnabled && canUseBiometric) {
-            android.util.Log.d("CardBoxLock", "Triggering biometric...")
-            triggerBiometric(context, onUnlocked)
-        } else {
-            android.util.Log.d("CardBoxLock", "Skipping biometric trigger")
+    // Intelligent biometric trigger logic
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasPassedFirstResume by remember { mutableStateOf(autoShowBiometric) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                // If autoShowBiometric is false (manual lock), we skip the first resume trigger
+                // (which happens immediately after navigation).
+                // On subsequent resumes (re-opening app), we trigger.
+                if (hasPassedFirstResume) {
+                    val realEnabled = securityManager.isFingerprintEnabled()
+                     if (realEnabled && canUseBiometric) {
+                        triggerBiometric(context, onUnlocked)
+                    }
+                } else {
+                    // Mark as passed for next time
+                    hasPassedFirstResume = true
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
     

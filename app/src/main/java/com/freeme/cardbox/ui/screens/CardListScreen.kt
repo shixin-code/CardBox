@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
@@ -55,7 +56,8 @@ fun CardListScreen(
     viewModel: CardListViewModel,
     onCardClick: (Long) -> Unit,
     onAddCardClick: (CardType) -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onLockClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     
@@ -80,10 +82,12 @@ fun CardListScreen(
             } else {
                 SimpleTopBar(
                     title = "我的卡包",
-                    onSettingsClick = onSettingsClick
+                    onSettingsClick = onSettingsClick,
+                    onLockClick = onLockClick
                 )
             }
         },
+
         floatingActionButton = {
             if (!uiState.isEditMode) {
                 FloatingActionButton(onClick = { showAddCardSheet = true }) {
@@ -199,11 +203,18 @@ fun CardListScreen(
 @Composable
 fun SimpleTopBar(
     title: String,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onLockClick: () -> Unit
 ) {
     TopAppBar(
         title = { Text(title) },
         actions = {
+            IconButton(onClick = onLockClick) {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = "Lock App"
+                )
+            }
             IconButton(onClick = onSettingsClick) {
                 Icon(
                     imageVector = Icons.Default.Settings,
