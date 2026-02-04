@@ -47,17 +47,18 @@ class CardListViewModel(
             Triple(isSearch, isEdit, selected)
         }
     ) { (cards, banks, query), (isSearchMode, isEditMode, selectedIds) ->
+        val bankMap = banks.associateBy { it.id }
+
         val filteredCards = if (query.isNotEmpty()) {
             cards.filter { 
                 it.name.contains(query, ignoreCase = true) || 
                 it.cardNumber.contains(query) ||
-                it.holderName.contains(query, ignoreCase = true)
+                it.holderName.contains(query, ignoreCase = true) ||
+                (bankMap[it.bankId]?.name?.contains(query, ignoreCase = true) ?: false)
             }
         } else {
             cards
         }
-        
-        val bankMap = banks.associateBy { it.id }
         
         CardListUiState(
             cards = filteredCards,
