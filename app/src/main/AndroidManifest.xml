@@ -24,6 +24,12 @@
         <!-- 认证页面 -->
         <activity
             android:name=".ui.auth.AuthActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CardBox"/>
+
+        <!-- 主页面 -->
+        <activity
+            android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.CardBox">
             <intent-filter>
@@ -31,12 +37,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-
-        <!-- 主页面 -->
-        <activity
-            android:name=".MainActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CardBox"/>
 
     </application>
 

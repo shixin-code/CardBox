@@ -1,7 +1,10 @@
 package com.freeme.cardbox.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -16,6 +19,7 @@ import com.freeme.cardbox.data.repository.CardRepository
 import com.freeme.cardbox.ui.screens.AddCardScreen
 import com.freeme.cardbox.ui.screens.CardDetailScreen
 import com.freeme.cardbox.ui.screens.CardListScreen
+import com.freeme.cardbox.ui.screens.LockScreen
 import com.freeme.cardbox.ui.screens.ScanCardScreen
 import com.freeme.cardbox.ui.screens.SettingsScreen
 import com.freeme.cardbox.ui.viewmodel.AddCardViewModel
@@ -24,8 +28,11 @@ import com.freeme.cardbox.ui.viewmodel.CardDetailViewModel
 import com.freeme.cardbox.ui.viewmodel.CardDetailViewModelFactory
 import com.freeme.cardbox.ui.viewmodel.CardListViewModel
 import com.freeme.cardbox.ui.viewmodel.CardListViewModelFactory
+import com.freeme.cardbox.util.AppConfig
+import com.freeme.cardbox.util.SecurityManager
 
 object Routes {
+    const val Lock = "lock"
     const val Home = "home"
     const val Detail = "detail/{cardId}"
     const val AddEdit = "add_edit?cardId={cardId}&cardType={cardType}"
@@ -42,14 +49,33 @@ fun CardBoxApp() {
     val navController = rememberNavController()
     val context = LocalContext.current
     
+    // Security check
+    val securityManager = remember { SecurityManager.getInstance(context) }
+    val needsAuth = remember { securityManager.isLockEnabled() && !AppConfig.isSessionAuthenticated }
+    var isAuthenticated by remember { mutableStateOf(!needsAuth) }
+    
     // Initialize Repositories
-    // In a real app we might use Hilt, but here we construct them manually.
-    // Using remember to keep them across recompositions.
     val database = remember { AppDatabase.getDatabase(context) }
     val cardRepository = remember { CardRepository(database.cardDao()) }
     val bankRepository = remember { BankRepository(database.bankDao()) }
+    
+    // Determine start destination based on lock status
+    val startDestination = if (isAuthenticated) Routes.Home else Routes.Lock
 
-    NavHost(navController = navController, startDestination = Routes.Home) {
+    NavHost(navController = navController, startDestination = startDestination) {
+        
+        // Lock Screen
+        composable(Routes.Lock) {
+            LockScreen(
+                onUnlocked = {
+                    AppConfig.isSessionAuthenticated = true
+                    isAuthenticated = true
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Lock) { inclusive = true }
+                    }
+                }
+            )
+        }
         
         // Home Screen
         composable(Routes.Home) {
