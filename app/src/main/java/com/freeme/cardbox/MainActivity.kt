@@ -1,14 +1,13 @@
 package com.freeme.cardbox
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
-import androidx.navigation.findNavController
-import androidx.navigation.ui.navigateUp
-import com.freeme.cardbox.databinding.ActivityMainBinding
-class MainActivity : AppCompatActivity() {
+import com.freeme.cardbox.ui.navigation.CardBoxApp
+import com.freeme.cardbox.ui.theme.CardBoxTheme
 
-    private lateinit var binding: ActivityMainBinding
+class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -16,12 +15,10 @@ class MainActivity : AppCompatActivity() {
         // 启用边到边布局
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        val navController = findNavController(R.id.nav_host_fragment_content_main)
-        return navController.navigateUp() || super.onSupportNavigateUp()
+        setContent {
+            CardBoxTheme {
+                CardBoxApp()
+            }
+        }
     }
 }
