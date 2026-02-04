@@ -124,6 +124,7 @@ class CardListFragment : Fragment() {
         binding.cardRecyclerView.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = cardAdapter
+            edgeEffectFactory = BounceEdgeEffectFactory()
         }
     }
     

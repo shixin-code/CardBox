@@ -60,74 +60,56 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <LinearLayout
+        <!-- 卡片列表 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/cardRecyclerView"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="100dp"
+            tools:listitem="@layout/item_card"/>
+
+        <!-- 空状态 -->
+        <LinearLayout
+            android:id="@+id/emptyStateLayout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
             android:orientation="vertical"
-            android:paddingBottom="100dp">
+            android:padding="48dp"
+            android:visibility="gone">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <ImageView
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:alpha="0.5"
+                android:src="@drawable/ic_credit_card"
+                app:tint="@color/text_hint" />
+
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="8dp">
+                android:layout_marginTop="16dp"
+                android:text="暂无卡片"
+                android:textColor="@color/text_hint"
+                android:textSize="16sp" />
 
-                <!-- 旧搜索框已移除 -->
-            </LinearLayout>
-
-            <!-- 卡片列表 (移除 FilterChipGroup) -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/cardRecyclerView"
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:clipToPadding="false"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="16dp"
-                android:nestedScrollingEnabled="false"
-                tools:listitem="@layout/item_card"/>
-
-            <!-- 空状态 -->
-            <LinearLayout
-                android:id="@+id/emptyStateLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="48dp"
-                android:visibility="gone">
-
-                <ImageView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:src="@drawable/ic_credit_card"
-                    android:alpha="0.5"
-                    app:tint="@color/text_hint"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="暂无卡片"
-                    android:textColor="@color/text_hint"
-                    android:textSize="16sp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="点击右下角按钮添加您的第一张卡片"
-                    android:textColor="@color/text_hint"
-                    android:textSize="14sp"/>
-            </LinearLayout>
+                android:layout_marginTop="8dp"
+                android:text="点击右下角按钮添加您的第一张卡片"
+                android:textColor="@color/text_hint"
+                android:textSize="14sp" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
 
     <!-- 编辑模式底部栏 -->
     <LinearLayout
