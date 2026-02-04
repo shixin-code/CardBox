@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import com.freeme.cardbox.MainActivity
 import com.freeme.cardbox.R
 import com.freeme.cardbox.databinding.ActivityAuthBinding
+import com.freeme.cardbox.util.AppConfig
 
 /**
  * 安全验证页面
@@ -24,6 +25,12 @@ class AuthActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        // 如果本次会话已验证，直接进入主界面
+        if (AppConfig.isSessionAuthenticated) {
+            navigateToMain()
+            return
+        }
+
         binding = ActivityAuthBinding.inflate(layoutInflater)
         setContentView(binding.root)
         
@@ -56,7 +63,8 @@ class AuthActivity : AppCompatActivity() {
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
-                    // 验证成功，进入主界面
+                    // 验证成功，记录状态并进入主界面
+                    AppConfig.isSessionAuthenticated = true
                     navigateToMain()
                 }
 
