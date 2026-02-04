@@ -227,4 +227,12 @@
     <string name="preview_card_name">卡片名称</string>
     <string name="preview_expiry_date">MM/YY</string>
     <string name="header_sensitive_info">敏感信息</string>
+    
+    <!-- Language Settings -->
+    <string name="settings_language">语言</string>
+    <string name="settings_language_desc">选择显示语言</string>
+    <string name="dialog_title_language">选择语言</string>
+    <string name="language_system">系统默认</string>
+    <string name="language_english">English</string>
+    <string name="language_chinese">简体中文</string>
 </resources>

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,6 +56,7 @@ import com.freeme.cardbox.R
 import com.freeme.cardbox.ui.theme.Primary
 import com.freeme.cardbox.ui.theme.TextHint
 import com.freeme.cardbox.util.SecurityManager
+import com.freeme.cardbox.util.LanguageManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +65,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val securityManager = remember { SecurityManager.getInstance(context) }
+    val languageManager = remember { LanguageManager.getInstance(context) }
     
     // State from SecurityManager
     var isDarkTheme by remember { mutableStateOf(false) }
@@ -72,6 +75,7 @@ fun SettingsScreen(
     // Dialog states
     var showPasswordDialog by remember { mutableStateOf(false) }
     var showClearPasswordDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
     
     // Check biometric availability
     val biometricManager = remember { BiometricManager.from(context) }
@@ -115,6 +119,13 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.settings_dark_mode_desc),
                 checked = isDarkTheme,
                 onCheckedChange = { isDarkTheme = it }
+            )
+            
+            SettingsClickableItem(
+                icon = R.drawable.ic_language, // Use a language icon if available, or generic settings
+                title = stringResource(R.string.settings_language),
+                subtitle = stringResource(R.string.settings_language_desc),
+                onClick = { showLanguageDialog = true }
             )
             
             SettingsDivider()
@@ -211,6 +222,22 @@ fun SettingsScreen(
             onChangePassword = {
                 showClearPasswordDialog = false
                 showPasswordDialog = true
+            }
+        )
+    }
+
+
+    // Language Selection Dialog
+    if (showLanguageDialog) {
+        val currentLanguage = languageManager.getLanguage()
+        LanguageSelectionDialog(
+            currentLanguage = currentLanguage,
+            onDismiss = { showLanguageDialog = false },
+            onLanguageSelected = { langCode ->
+                languageManager.setLanguage(langCode)
+                showLanguageDialog = false
+                // Recreate activity to apply changes immediately
+                (context as? FragmentActivity)?.recreate()
             }
         )
     }
@@ -463,5 +490,60 @@ private fun SettingsDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 16.dp),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    )
+}
+
+@Composable
+private fun LanguageSelectionDialog(
+    currentLanguage: String,
+    onDismiss: () -> Unit,
+    onLanguageSelected: (String) -> Unit
+) {
+    val languages = listOf(
+        Triple(LanguageManager.LANGUAGE_SYSTEM, stringResource(R.string.language_system), "System"),
+        Triple(LanguageManager.LANGUAGE_ENGLISH, stringResource(R.string.language_english), "En"),
+        Triple(LanguageManager.LANGUAGE_CHINESE, stringResource(R.string.language_chinese), "Zh")
+    )
+    
+    // Remember selected option to show immediately
+    var selectedOption by remember { mutableStateOf(currentLanguage) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_title_language)) },
+        text = {
+            Column {
+                languages.forEach { (code, label, _) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { selectedOption = code }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = (code == selectedOption),
+                            onClick = { selectedOption = code }
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onLanguageSelected(selectedOption) }) {
+                Text(stringResource(R.string.confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
     )
 }
