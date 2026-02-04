@@ -1,8 +1,8 @@
 package com.freeme.cardbox
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import com.freeme.cardbox.ui.navigation.CardBoxApp
 import com.freeme.cardbox.ui.theme.CardBoxTheme
@@ -12,7 +12,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import com.freeme.cardbox.util.AppConfig
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
