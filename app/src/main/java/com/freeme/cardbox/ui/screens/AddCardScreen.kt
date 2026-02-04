@@ -206,13 +206,25 @@ fun AddCardScreen(
                     singleLine = true
                 )
                 
+                var isCvvVisible by remember { mutableStateOf(false) }
                 OutlinedTextField(
                     value = uiState.cvv,
                     onValueChange = viewModel::updateCvv,
                     label = { Text("CVV") },
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (isCvvVisible) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { isCvvVisible = !isCvvVisible }) {
+                            Icon(
+                                painter = painterResource(
+                                    id = if (isCvvVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
+                                ),
+                                contentDescription = if (isCvvVisible) "Hide CVV" else "Show CVV",
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    },
                     singleLine = true
                 )
             }
