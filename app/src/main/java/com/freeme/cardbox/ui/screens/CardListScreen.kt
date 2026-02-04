@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -121,22 +123,29 @@ fun CardListScreen(
                     message = if (uiState.searchQuery.isNotEmpty()) "没有找到相关卡片" else "暂无卡片，点击右下角添加"
                 )
             } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(uiState.cards, key = { it.id }) { card ->
-                        CardItem(
-                            card = card,
-                            isEditMode = uiState.isEditMode,
-                            isSelected = uiState.selectedIds.contains(card.id),
-                            onCardClick = { onCardClick(card.id) },
-                            onCardLongClick = { 
-                                viewModel.toggleEditMode(true)
-                                viewModel.toggleSelection(card.id)
-                            },
-                            onSelectionChange = { viewModel.toggleSelection(card.id) }
-                        )
+                BoxWithConstraints {
+                   val minHeight = maxHeight + 1.dp
+                   Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = minHeight)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
+                    ) {
+                        uiState.cards.forEach { card ->
+                            CardItem(
+                                card = card,
+                                isEditMode = uiState.isEditMode,
+                                isSelected = uiState.selectedIds.contains(card.id),
+                                onCardClick = { onCardClick(card.id) },
+                                onCardLongClick = { 
+                                    viewModel.toggleEditMode(true)
+                                    viewModel.toggleSelection(card.id)
+                                },
+                                onSelectionChange = { viewModel.toggleSelection(card.id) }
+                            )
+                        }
                     }
                 }
             }
