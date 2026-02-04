@@ -69,8 +69,8 @@ fun CardBoxApp() {
                 onAddCardClick = { cardType ->
                     navController.navigate(Routes.addCard(cardType))
                 },
-                onMenuClick = {
-                    // TODO: Open Drawer or Menu
+                onSettingsClick = {
+                    // TODO: Navigate to Settings screen
                 }
             )
         }
