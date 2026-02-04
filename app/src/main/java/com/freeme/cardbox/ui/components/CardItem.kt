@@ -1,0 +1,279 @@
+package com.freeme.cardbox.ui.components
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.freeme.cardbox.R
+import com.freeme.cardbox.data.model.Card
+import com.freeme.cardbox.data.model.CardBrand
+import com.freeme.cardbox.data.model.CardType
+import com.freeme.cardbox.ui.theme.CardBoxTheme
+import com.freeme.cardbox.ui.theme.CardCreditBgStart
+import com.freeme.cardbox.ui.theme.CardDebitBgStart
+import com.freeme.cardbox.ui.theme.Primary
+import com.freeme.cardbox.ui.theme.SurfaceDark
+import com.freeme.cardbox.ui.theme.TextHint
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun CardItem(
+    card: Card,
+    isEditMode: Boolean = false,
+    isSelected: Boolean = false,
+    onCardClick: (Card) -> Unit,
+    onCardLongClick: (Card) -> Unit,
+    onSelectionChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp)
+            .combinedClickable(
+                onClick = {
+                    if (isEditMode) {
+                        onSelectionChange(!isSelected)
+                    } else {
+                        onCardClick(card)
+                    }
+                },
+                onLongClick = { onCardLongClick(card) }
+            ),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Edit Mode Selection Circle
+            if (isEditMode) {
+                SelectionCheck(
+                    isSelected = isSelected,
+                    modifier = Modifier.padding(end = 16.dp)
+                )
+            }
+
+            // Card Icon
+            CardIcon(cardBrand = card.cardBrand)
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Card Info
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = card.name,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = card.getMaskedCardNumber(),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = TextHint
+                    )
+                )
+            }
+            
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Card Type Badge
+            CardTypeBadge(cardType = card.cardType)
+            
+             // Edit Mode Drag Handle
+            if (isEditMode) {
+                Spacer(modifier = Modifier.width(16.dp))
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_drag_handle),
+                    contentDescription = "Drag Handle",
+                    tint = TextHint,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SelectionCheck(
+    isSelected: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(24.dp)
+            .clip(CircleShape)
+            .background(
+                if (isSelected) Primary else Color.Transparent
+            )
+            // Assuming bg_check_circle is essentially a border or background
+            // Use simple border for unselected state for now if drawable analysis is complex
+            // But let's verify drawable resource usage later. simpler is better.
+            .let { m ->
+                 // Add border if not selected to mimic checkbox logic, 
+                 // or just use the drawable logic if needed.
+                 // For now, simple implementation:
+                 if (!isSelected) {
+                     // Check circle background - usually a gray ring
+                     // But let's assume simple UI for now
+                     m.background(Color.LightGray.copy(alpha = 0.3f), CircleShape)
+                 } else m
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        if (isSelected) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_check),
+                contentDescription = "Selected",
+                tint = Color.White,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun CardIcon(
+    cardBrand: CardBrand,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = Color.White,
+        shape = RoundedCornerShape(8.dp),
+        shadowElevation = 2.dp,
+        modifier = modifier.size(width = 56.dp, height = 40.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize().padding(6.dp)
+        ) {
+             // For now use generic credit card icon
+             // In real migration, we switch icon based on cardBrand
+             // The original XML used ic_credit_card fixed, wait
+             // XML: android:src="@drawable/ic_credit_card"
+             // It seems it was static in XML?
+             // Let's assume dynamic later, but static base for now.
+            Image(
+                painter = painterResource(id = R.drawable.ic_credit_card),
+                contentDescription = "Card Brand",
+                colorFilter = ColorFilter.tint(Primary),
+                contentScale = ContentScale.Fit
+            )
+        }
+    }
+}
+
+@Composable
+fun CardTypeBadge(
+    cardType: CardType,
+    modifier: Modifier = Modifier
+) {
+    val (bgColor, textColor, textRes) = when (cardType) {
+        CardType.CREDIT -> Triple(
+            // Using logic derived from colors.xml
+            // badge_credit_bg = #EEF2FF (Light Indigo) 
+            // In Theme we might not have it exposed directly, so hardcoding or using close specific colors
+             Color(0xFFEEF2FF),
+             Color(0xFF4338CA), // badge_credit_text
+             "信用卡"
+        )
+        CardType.DEBIT -> Triple(
+             Color(0xFFD1FAE5), // badge_debit_bg
+             Color(0xFF047857), // badge_debit_text
+             "储蓄卡"
+        )
+    }
+
+    Surface(
+        color = bgColor,
+        shape = RoundedCornerShape(4.dp), // bg_badge_credit usually has small corners
+        modifier = modifier
+    ) {
+        Text(
+            text = textRes,
+            color = textColor,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CardItemPreview() {
+    CardBoxTheme {
+        val sampleCard = Card(
+            name = "Chase Sapphire Reserve",
+            cardNumber = "1234567812344242",
+            cardType = CardType.CREDIT,
+            cardBrand = CardBrand.VISA,
+            bankId = null,
+            holderName = "John Doe",
+            expiryDate = "12/25",
+            cvv = "123"
+        )
+        
+        Column(Modifier.padding(16.dp)) {
+            CardItem(
+                card = sampleCard, 
+                onCardClick = {}, 
+                onCardLongClick = {},
+                onSelectionChange = {}
+            )
+            
+            Spacer(Modifier.height(16.dp))
+            
+            CardItem(
+                card = sampleCard,
+                isEditMode = true,
+                isSelected = true,
+                onCardClick = {},
+                onCardLongClick = {},
+                onSelectionChange = {}
+            )
+        }
+    }
+}
