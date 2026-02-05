@@ -196,19 +196,18 @@ fun CardListScreen(
                                     },
                                     onCopyClick = {
                                         activeMenuCardId = null
-                                        // TODO: Implement copy logic in CardListScreen or pass context
                                         val clipboard = androidx.core.content.ContextCompat.getSystemService(
                                             context, 
                                             android.content.ClipboardManager::class.java
                                         )
                                         val clip = android.content.ClipData.newPlainText(
-                                            "Card Info",
+                                            context.getString(R.string.label_card_info),
                                             "${bank?.name ?: ""} | ${card.holderName} | ${card.cardNumber}"
                                         )
                                         clipboard?.setPrimaryClip(clip)
                                         android.widget.Toast.makeText(
                                              context,
-                                             "已复制: ${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}",
+                                             context.getString(R.string.format_copied_card, "${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}"),
                                              android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     },

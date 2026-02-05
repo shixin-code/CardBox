@@ -107,16 +107,16 @@ class AuthActivity : AppCompatActivity() {
             }
             BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> {
                 // 设备没有生物识别硬件
-                binding.statusText.text = "设备不支持指纹"
+                binding.statusText.text = getString(R.string.msg_fingerprint_not_supported)
                 binding.usePasswordButton.performClick()
             }
             BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
                 // 生物识别当前不可用
-                binding.statusText.text = "指纹功能暂不可用"
+                binding.statusText.text = getString(R.string.msg_fingerprint_unavailable)
             }
             BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> {
                 // 用户未注册生物识别
-                binding.statusText.text = "请先在设置中添加指纹"
+                binding.statusText.text = getString(R.string.msg_add_fingerprint_first)
             }
         }
     }
@@ -133,7 +133,7 @@ class AuthActivity : AppCompatActivity() {
     
     private fun showHelpDialog() {
         // TODO: 实现帮助对话框
-        Toast.makeText(this, "帮助功能开发中", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.msg_feature_coming_soon), Toast.LENGTH_SHORT).show()
     }
     
     private fun navigateToMain() {

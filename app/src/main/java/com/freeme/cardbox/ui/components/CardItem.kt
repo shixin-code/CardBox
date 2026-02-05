@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -107,12 +108,12 @@ fun CardItem(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.cd_delete_button),
                         tint = MaterialTheme.colorScheme.onErrorContainer
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "删除",
+                        text = stringResource(R.string.delete),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
@@ -223,8 +224,12 @@ fun CardItem(
                                     modifier = Modifier.weight(1f, fill = false)
                                 ) {
                                     val infoItems = mutableListOf<String>()
-                                    card.billingDay?.let { infoItems.add("账单 $it") }
-                                    card.dueDay?.let { infoItems.add("还款 $it") }
+                                    card.billingDay?.let {
+                                        infoItems.add(stringResource(R.string.status_bill_date, it))
+                                    }
+                                    card.dueDay?.let {
+                                        infoItems.add(stringResource(R.string.prefix_due_date, it))
+                                    }
                                     card.creditLimit?.let {
                                         val limitText = if (it >= 10000) "${
                                             String.format(
@@ -232,7 +237,7 @@ fun CardItem(
                                                 it / 10000
                                             )
                                         }w" else it.toInt().toString()
-                                        infoItems.add("额度 $limitText")
+                                        infoItems.add(stringResource(R.string.prefix_credit_limit, limitText))
                                     }
 
                                     Text(
@@ -316,7 +321,7 @@ fun CardItem(
                     offset = androidx.compose.ui.unit.DpOffset(x = 16.dp, y = 0.dp)
                 ) {
                     DropdownMenuItem(
-                        text = { Text("多选") },
+                        text = { Text(stringResource(R.string.menu_multi_select)) },
                         onClick = onMultiSelectClick,
                         leadingIcon = {
                             Icon(
@@ -326,7 +331,7 @@ fun CardItem(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("复制基本信息") },
+                        text = { Text(stringResource(R.string.menu_copy_info)) },
                         onClick = onCopyClick,
                         leadingIcon = {
                             Icon(
@@ -336,7 +341,7 @@ fun CardItem(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("删除") },
+                        text = { Text(stringResource(R.string.delete)) },
                         onClick = { onDeleteClick(card) },
                         leadingIcon = {
                             Icon(
@@ -465,13 +470,13 @@ fun CardTypeBadge(
             // In Theme we might not have it exposed directly, so hardcoding or using close specific colors
             Color(0xFFEEF2FF),
             Color(0xFF4338CA), // badge_credit_text
-            "信用卡"
+            stringResource(R.string.card_type_credit)
         )
 
         CardType.DEBIT -> Triple(
             Color(0xFFD1FAE5), // badge_debit_bg
             Color(0xFF047857), // badge_debit_text
-            "储蓄卡"
+            stringResource(R.string.card_type_debit)
         )
     }
 

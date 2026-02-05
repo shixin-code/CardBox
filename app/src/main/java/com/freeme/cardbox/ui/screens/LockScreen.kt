@@ -188,7 +188,10 @@ fun LockScreen(
                                                 enteredPassword = enteredPassword.dropLast(1)
                                             }
                                         }
-                                        "确认" -> {
+                                        // Fix: Check against localized string or special key identifier
+                                        // The last button in the list is defined as "⌫", "0", stringResource(R.string.lock_confirm)
+                                        // So we need to compare `key` with the localized confirm string
+                                        context.getString(R.string.lock_confirm) -> {
                                             if (enteredPassword.isNotEmpty()) {
                                                 if (securityManager.verifyPassword(enteredPassword)) {
                                                     onUnlocked()

@@ -259,4 +259,18 @@
     <string name="theme_system">System Default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+
+    <!-- New Extracted Strings -->
+    <string name="msg_fingerprint_not_supported">Device does not support fingerprint</string>
+    <string name="msg_fingerprint_unavailable">Fingerprint unavailable</string>
+    <string name="msg_add_fingerprint_first">Please add fingerprint in settings first</string>
+    <string name="msg_feature_coming_soon">Feature coming soon</string>
+    <string name="status_bill_date">Bill %s</string>
+    <string name="label_card_info">Card Info</string>
+    <string name="format_copied_card">Copied: %s</string>
+    <string name="cd_delete_button">Delete</string>
+    <string name="prefix_due_date">Due %s</string>
+    <string name="prefix_credit_limit">Limit %s</string>
+    <string name="menu_multi_select">Multi-select</string>
+    <string name="menu_copy_info">Copy Info</string>
 </resources>
