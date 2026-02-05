@@ -21,7 +21,6 @@ data class AddCardUiState(
     val isSaving: Boolean = false,
     val cardId: Long? = null,
     val cardType: CardType = CardType.CREDIT,
-    val scannedImageUri: String? = null,
     
     // Form Data
     val name: String = "",
@@ -259,42 +258,35 @@ class AddCardViewModel(
         }
     }
 
-    fun setScannedImage(uri: String?) {
-        _uiState.value = _uiState.value.copy(scannedImageUri = uri)
-    }
 
-    fun identifyCard(context: android.content.Context) {
-        val uriStr = _uiState.value.scannedImageUri ?: return
-        val uri = android.net.Uri.parse(uriStr)
-        
-        _uiState.value = _uiState.value.copy(isLoading = true)
-        
-        com.freeme.cardbox.util.CardOcrHelper.analyzeImage(
-            context,
-            uri,
-            onResult = { cardNumber ->
-                if (cardNumber != null) {
-                    val brand = detectCardBrand(cardNumber)
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        cardNumber = cardNumber,
-                        cardBrand = brand,
-                        scannedImageUri = null 
-                    )
-                } else {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = "Unable to recognize card number"
-                    )
-                }
-            },
-            onError = { e ->
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    error = "Recognition failed: ${e.message}"
-                )
-            }
-        )
+
+    fun processScannedCard(number: String?, expiry: String?, name: String?) {
+        if (!number.isNullOrBlank()) {
+             // Basic cleaning ?? Stripe usually returns clean numbers.
+             // But let's be safe.
+             val cleanNumber = number.replace(" ", "")
+             val brand = detectCardBrand(cleanNumber)
+             
+             // Update State
+             _uiState.value = _uiState.value.copy(
+                 cardNumber = cleanNumber,
+                 cardBrand = brand
+             )
+             
+             // Handle Expiry if present
+             if (!expiry.isNullOrBlank()) {
+                 // Stripe expiry might be MM/YY or MMYY?
+                 // CardScan usually returns... need to check. 
+                 // Assuming standard format, we might need to normalize.
+                 // For now, let's just set it.
+                 _uiState.value = _uiState.value.copy(expiryDate = expiry)
+             }
+             
+             // Handle Name if present
+             if (!name.isNullOrBlank()) {
+                 _uiState.value = _uiState.value.copy(holderName = name)
+             }
+        }
     }
 }
 

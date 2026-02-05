@@ -3,6 +3,8 @@ package com.freeme.cardbox
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.core.view.WindowCompat
 import com.freeme.cardbox.ui.navigation.CardBoxApp
 import com.freeme.cardbox.ui.theme.CardBoxTheme
@@ -12,8 +14,18 @@ import android.content.Intent
 import android.content.IntentFilter
 import com.freeme.cardbox.util.AppConfig
 import com.freeme.cardbox.util.SecurityManager
+import com.stripe.android.stripecardscan.cardscan.CardScanSheet
+
+// CompositionLocal 用于在 Compose 层级中传递 CardScanSheet
+val LocalCardScanSheet = compositionLocalOf<CardScanSheet?> { null }
 
 class MainActivity : AppCompatActivity() {
+    
+    // CardScanSheet 必须在 Activity 的 STARTED 状态之前注册
+    private var cardScanSheet: CardScanSheet? = null
+    
+    // 回调函数，将在 Compose 中设置
+    var onCardScanned: ((pan: String, expiry: String?, name: String?) -> Unit)? = null
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -33,6 +45,31 @@ class MainActivity : AppCompatActivity() {
         // Initialize theme
         com.freeme.cardbox.util.ThemeManager.getInstance(this).initTheme()
         
+        // 在 STARTED 之前初始化 CardScanSheet (registerForActivityResult 要求)
+        cardScanSheet = CardScanSheet.create(
+            from = this,
+            cardScanSheetResultCallback = object : CardScanSheet.CardScanResultCallback {
+                override fun onCardScanSheetResult(cardScanSheetResult: com.stripe.android.stripecardscan.cardscan.CardScanSheetResult) {
+                    when (cardScanSheetResult) {
+                        is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Completed -> {
+                            val scannedCard = cardScanSheetResult.scannedCard
+                            onCardScanned?.invoke(scannedCard.pan, null, null)
+                        }
+                        is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Canceled -> {
+                            // 用户取消
+                        }
+                        is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Failed -> {
+                            android.widget.Toast.makeText(
+                                this@MainActivity,
+                                "扫描失败: ${cardScanSheetResult.error.message}",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+            }
+        )
+        
         // 注册锁屏监听
         val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
         registerReceiver(screenOffReceiver, filter)
@@ -42,7 +79,9 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             CardBoxTheme {
-                CardBoxApp()
+                CompositionLocalProvider(LocalCardScanSheet provides cardScanSheet) {
+                    CardBoxApp()
+                }
             }
         }
     }

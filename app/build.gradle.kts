@@ -75,14 +75,12 @@ dependencies {
     // Animation
     implementation(libs.androidx.dynamicanimation)
     
-    // CameraX
-    implementation(libs.androidx.camera.core)
-    implementation(libs.androidx.camera.camera2)
-    implementation(libs.androidx.camera.lifecycle)
-    implementation(libs.androidx.camera.view)
+    // Animation
+    implementation(libs.androidx.dynamicanimation)
     
-    // ML Kit Text Recognition
-    implementation(libs.mlkit.text.recognition)
+    // Stripe CardScan
+    implementation("com.stripe:stripecardscan:21.29.2")
+    implementation("com.stripe:stripe-android:21.29.2")
     
     // Compose
     implementation(platform(libs.androidx.compose.bom))

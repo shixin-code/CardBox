@@ -23,7 +23,7 @@ import com.freeme.cardbox.ui.screens.AddCardScreen
 import com.freeme.cardbox.ui.screens.CardDetailScreen
 import com.freeme.cardbox.ui.screens.CardListScreen
 import com.freeme.cardbox.ui.screens.LockScreen
-import com.freeme.cardbox.ui.screens.ScanCardScreen
+
 import com.freeme.cardbox.ui.screens.SettingsScreen
 import com.freeme.cardbox.ui.viewmodel.AddCardViewModel
 import com.freeme.cardbox.ui.viewmodel.AddCardViewModelFactory
@@ -187,14 +187,6 @@ fun CardBoxApp() {
                 factory = AddCardViewModelFactory(cardRepository, bankRepository, cardId, cardType)
             )
             
-            // Handle returned scanned image
-            val saveStateHandle = backStackEntry.savedStateHandle
-            val scannedImageUri = saveStateHandle.get<String>("scanned_image_uri")
-            if (scannedImageUri != null) {
-                viewModel.setScannedImage(scannedImageUri)
-                saveStateHandle.remove<String>("scanned_image_uri")
-            }
-
             AddCardScreen(
                 viewModel = viewModel,
                 // initialCardType Removed as it is passed to VM
@@ -205,24 +197,13 @@ fun CardBoxApp() {
                     navController.navigateUp() 
                 },
                 onScanClick = {
-                    navController.navigate(Routes.Scan)
+                    // Handled internally in AddCardScreen
                 }
             )
         }
 
         // Scan Screen
-        composable(Routes.Scan) {
-            ScanCardScreen(
-                onBackClick = { navController.navigateUp() },
-                onManualInputClick = { navController.navigateUp() },
-                onCardScanned = { uri ->
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.set("scanned_image_uri", uri)
-                    navController.popBackStack()
-                }
-            )
-        }
+
 
         // Settings Screen
         composable(Routes.Settings) {
