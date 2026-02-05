@@ -9,9 +9,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -95,6 +99,7 @@ fun ScanCardScreen(
     
     var camera by remember { mutableStateOf<Camera?>(null) }
     var isFlashOn by remember { mutableStateOf(false) }
+    val imageCapture = remember { ImageCapture.Builder().build() }
     
     // Permission Launcher
     val launcher = rememberLauncherForActivityResult(
@@ -145,7 +150,8 @@ fun ScanCardScreen(
                                 camera = cameraProvider.bindToLifecycle(
                                     lifecycleOwner,
                                     cameraSelector,
-                                    preview
+                                    preview,
+                                    imageCapture
                                 )
                             } else {
                                 Toast.makeText(context, "Device has no back camera", Toast.LENGTH_SHORT).show()
@@ -171,13 +177,27 @@ fun ScanCardScreen(
                 } else {
                     Toast.makeText(context, context.getString(R.string.scan_flash_not_supported), Toast.LENGTH_SHORT).show()
                 }
+            },
+            onCaptureClick = {
+                Toast.makeText(context, "Capturing...", Toast.LENGTH_SHORT).show()
+                // Mock capture logic
+                imageCapture.takePicture(
+                   ContextCompat.getMainExecutor(context),
+                   object : ImageCapture.OnImageCapturedCallback() {
+                       override fun onCaptureSuccess(image: androidx.camera.core.ImageProxy) {
+                           image.close()
+                           Toast.makeText(context, "Card captured! Analyzing...", Toast.LENGTH_SHORT).show()
+                           // Simulate success
+                       }
+                       override fun onError(exception: androidx.camera.core.ImageCaptureException) {
+                           Log.e("Scan", "Capture failed", exception)
+                       }
+                   }
+                )
+            },
+            onGalleryClick = {
+                 Toast.makeText(context, context.getString(R.string.msg_gallery_coming_soon), Toast.LENGTH_SHORT).show()
             }
-        )
-        
-        // Bottom Sheet
-        ScanBottomSheet(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            onManualInputClick = onManualInputClick
         )
     }
 }
@@ -186,7 +206,9 @@ fun ScanCardScreen(
 fun ScanOverlay(
     onBackClick: () -> Unit,
     isFlashOn: Boolean,
-    onToggleFlash: () -> Unit
+    onToggleFlash: () -> Unit,
+    onCaptureClick: () -> Unit,
+    onGalleryClick: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Top Gradient
@@ -205,6 +227,7 @@ fun ScanOverlay(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .statusBarsPadding()
                 .padding(16.dp)
                 .align(Alignment.TopCenter),
             verticalAlignment = Alignment.CenterVertically
@@ -242,9 +265,6 @@ fun ScanOverlay(
                     .size(scanFrameWidth, scanFrameHeight)
                     .offset(y = (-50).dp) // Move up slightly
             ) {
-                 // Corners (Visuals only, could be drawn or images)
-                 // For simplicity, using simple colored borders or images if available
-                 // Using Image composables for corners from resources
                  CornerImage(R.drawable.bg_scan_corner_tl, Alignment.TopStart)
                  CornerImage(R.drawable.bg_scan_corner_tr, Alignment.TopEnd)
                  CornerImage(R.drawable.bg_scan_corner_bl, Alignment.BottomStart)
@@ -260,8 +280,72 @@ fun ScanOverlay(
                 fontSize = 16.sp,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .offset(y = scanFrameHeight / 2 + 0.dp) // Below frame
+                    .offset(y = scanFrameHeight / 2 + 16.dp) // Below frame with more spacing
             )
+        }
+        
+        // Bottom Controls
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 64.dp) // Slightly higher
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center, // Change to Center and use weights or spacers
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Left slot for balance
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                // Future use (e.g., flash toggle if moved here)
+            }
+            
+            // Capture Button
+            Box(
+                modifier = Modifier
+                    .size(84.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.2f)) // Subdued outer ring
+                    .clickable { onCaptureClick() }
+                    .padding(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .border(2.dp, Color.Gray.copy(alpha = 0.3f), CircleShape)
+                )
+            }
+            
+            // Gallery Button Slot
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onGalleryClick() }
+                        .padding(8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_photo_library),
+                        contentDescription = stringResource(R.string.scan_gallery_title),
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.scan_gallery_title),
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
         }
     }
 }
@@ -369,89 +453,4 @@ fun ScanLine(height: androidx.compose.ui.unit.Dp) {
     )
 }
 
-@Composable
-fun ScanBottomSheet(
-    modifier: Modifier = Modifier,
-    onManualInputClick: () -> Unit
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                Color.White, 
-                RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-            )
-            .padding(24.dp)
-    ) {
-        ScanOptionItem(
-            iconResId = R.drawable.ic_keyboard,
-            title = stringResource(R.string.scan_manual_input_title),
-            subtitle = stringResource(R.string.scan_manual_input_subtitle),
-            onClick = onManualInputClick
-        )
-        
-        Spacer(modifier = Modifier.height(16.dp))
-        
-        val context = LocalContext.current
-        ScanOptionItem(
-            iconResId = R.drawable.ic_photo_library,
-            title = stringResource(R.string.scan_gallery_title),
-            subtitle = stringResource(R.string.scan_gallery_subtitle),
-            onClick = { Toast.makeText(context, context.getString(R.string.msg_gallery_coming_soon), Toast.LENGTH_SHORT).show() }
-        )
-        
-        Spacer(modifier = Modifier.height(16.dp))
-    }
-}
 
-@Composable
-fun ScanOptionItem(
-    iconResId: Int,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .background(Color(0xFFE0F7FA), CircleShape), // Light Cyan
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(iconResId),
-                contentDescription = null,
-                tint = Color(0xFF00BCD4), // Cyan
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        
-        Spacer(modifier = Modifier.width(16.dp))
-        
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = Color.Black
-            )
-            Text(
-                text = subtitle,
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
-        }
-        
-        Icon(
-            imageVector = Icons.Default.KeyboardArrowRight,
-            contentDescription = null,
-            tint = Color.Gray
-        )
-    }
-}
