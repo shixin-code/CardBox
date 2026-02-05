@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,176 +65,224 @@ fun CardItem(
     onCardClick: (Card) -> Unit,
     onCardLongClick: (Card) -> Unit,
     onSelectionChange: (Boolean) -> Unit,
+    onDeleteClick: (Card) -> Unit = {},
+    isRevealed: Boolean = false,
+    onReveal: () -> Unit = {},
+    onCollapse: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = {
-                    if (isEditMode) {
-                        onSelectionChange(!isSelected)
-                    } else {
-                        onCardClick(card)
-                    }
-                },
-                onLongClick = { onCardLongClick(card) }
-            ),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    SwipeableItem(
+        modifier = modifier.fillMaxWidth(),
+        swipeEnabled = !isEditMode, // Disable swipe in edit mode to avoid conflicts
+        isRevealed = isRevealed,
+        onReveal = onReveal,
+        onCollapse = onCollapse,
+        actionWidth = 80.dp,
+        actions = {
+            Box(
+                modifier = Modifier
+                    .width(80.dp)
+                    .fillMaxHeight()
+                    .padding(vertical = 4.dp)
+                    .padding(start = 16.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .clickable { onDeleteClick(card) },
+                contentAlignment = Alignment.Center
+            ) {
+                 Column(
+                     horizontalAlignment = Alignment.CenterHorizontally,
+                     verticalArrangement = Arrangement.Center,
+                     modifier = Modifier.width(80.dp)
+                 ) {
+                     Icon(
+                         imageVector = Icons.Filled.Delete,
+                         contentDescription = "Delete",
+                         tint = MaterialTheme.colorScheme.onErrorContainer
+                     )
+                     Spacer(modifier = Modifier.height(4.dp))
+                     Text(
+                         text = "删除",
+                         style = MaterialTheme.typography.labelSmall,
+                         color = MaterialTheme.colorScheme.onErrorContainer
+                     )
+                 }
+            }
+        }
     ) {
-        Row(
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Edit Mode Selection Circle
-            if (isEditMode) {
-                SelectionCheck(
-                    isSelected = isSelected,
-                    modifier = Modifier.padding(end = 16.dp)
-                )
-            }
-
-            // Main Content Area (Logo + Info + Tags)
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Card Icon
-                    CardIcon(cardBrand = card.cardBrand, bank = bank)
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    // Card Info
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = card.name,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = card.getMaskedCardNumber(),
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            )
-                            if (bank != null) {
-                                Text(
-                                    text = " | ${bank.name}",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontWeight = FontWeight.Normal
-                                    ),
-                                    modifier = Modifier.padding(start = 4.dp)
-                                )
-                            }
+                .combinedClickable(
+                    onClick = {
+                        if (isRevealed) {
+                            onCollapse()
+                        } else if (isEditMode) {
+                            onSelectionChange(!isSelected)
+                        } else {
+                            onCardClick(card)
                         }
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    // Card Type Badge
-                    CardTypeBadge(cardType = card.cardType)
+                    },
+                    onLongClick = { onCardLongClick(card) }
+                ),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Edit Mode Selection Circle
+                if (isEditMode) {
+                    SelectionCheck(
+                        isSelected = isSelected,
+                        modifier = Modifier.padding(end = 16.dp)
+                    )
                 }
 
-                // Bottom Row: Credit Info (Left) & Tags (Right)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                // Main Content Area (Logo + Info + Tags)
+                Column(
+                    modifier = Modifier.weight(1f)
                 ) {
-                    // Credit Card Info (Left)
-                    if (card.cardType == com.freeme.cardbox.data.model.CardType.CREDIT) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f, fill = false)
-                        ) {
-                            val infoItems = mutableListOf<String>()
-                            card.billingDay?.let { infoItems.add("账单 $it") }
-                            card.dueDay?.let { infoItems.add("还款 $it") }
-                            card.creditLimit?.let { 
-                                val limitText = if (it >= 10000) "${String.format("%.1f", it / 10000)}w" else it.toInt().toString()
-                                infoItems.add("额度 $limitText")
-                            }
-                            
-                            Text(
-                                text = infoItems.joinToString(" | "),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .background(
-                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
-                                        shape = RoundedCornerShape(4.dp)
-                                    )
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.weight(0.1f)) // Placeholder for debit
-                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Card Icon
+                        CardIcon(cardBrand = card.cardBrand, bank = bank)
 
-                    Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(16.dp))
 
-                    // Tags (Aligned Right, Single Line Box Style)
-                    if (card.tags.isNotEmpty()) {
-                        Row(
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically,
+                        // Card Info
+                        Column(
                             modifier = Modifier.weight(1f)
                         ) {
-                            // Show tags in boxes, limited to single line
-                            card.tags.forEachIndexed { index, tag ->
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                    shape = RoundedCornerShape(4.dp),
-                                    modifier = Modifier.padding(start = 4.dp)
-                                ) {
-                                    Text(
-                                        text = tag,
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Clip // Each chip clips internal text
+                            Text(
+                                text = card.name,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = card.getMaskedCardNumber(),
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                )
+                                if (bank != null) {
+                                    Text(
+                                        text = " | ${bank.name}",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontWeight = FontWeight.Normal
+                                        ),
+                                        modifier = Modifier.padding(start = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        // Card Type Badge
+                        CardTypeBadge(cardType = card.cardType)
+                    }
+
+                    // Bottom Row: Credit Info (Left) & Tags (Right)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Credit Card Info (Left)
+                        if (card.cardType == com.freeme.cardbox.data.model.CardType.CREDIT) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f, fill = false)
+                            ) {
+                                val infoItems = mutableListOf<String>()
+                                card.billingDay?.let { infoItems.add("账单 $it") }
+                                card.dueDay?.let { infoItems.add("还款 $it") }
+                                card.creditLimit?.let { 
+                                    val limitText = if (it >= 10000) "${String.format("%.1f", it / 10000)}w" else it.toInt().toString()
+                                    infoItems.add("额度 $limitText")
+                                }
+                                
+                                Text(
+                                    text = infoItems.joinToString(" | "),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Medium
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .background(
+                                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                                            shape = RoundedCornerShape(4.dp)
+                                        )
+                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.weight(0.1f)) // Placeholder for debit
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        // Tags (Aligned Right, Single Line Box Style)
+                        if (card.tags.isNotEmpty()) {
+                            Row(
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                // Show tags in boxes, limited to single line
+                                card.tags.forEachIndexed { index, tag ->
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                        shape = RoundedCornerShape(4.dp),
+                                        modifier = Modifier.padding(start = 4.dp)
+                                    ) {
+                                        Text(
+                                            text = tag,
+                                            fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Clip // Each chip clips internal text
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
-            
-             // Edit Mode Drag Handle
-            if (isEditMode) {
-                Spacer(modifier = Modifier.width(16.dp))
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_drag_handle),
-                    contentDescription = "Drag Handle",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp)
-                )
+                
+                // Edit Mode Drag Handle
+                if (isEditMode) {
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_drag_handle),
+                        contentDescription = "Drag Handle",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
     }

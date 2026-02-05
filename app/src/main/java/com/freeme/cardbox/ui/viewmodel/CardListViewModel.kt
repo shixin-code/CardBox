@@ -221,6 +221,12 @@ class CardListViewModel(
             }
         }
     }
+
+    fun deleteCard(cardId: Long) {
+        viewModelScope.launch {
+            cardRepository.deleteByIds(listOf(cardId))
+        }
+    }
 }
 
 class CardListViewModelFactory(private val context: Context) : ViewModelProvider.Factory {

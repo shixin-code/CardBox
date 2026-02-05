@@ -1,6 +1,7 @@
 package com.freeme.cardbox.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -69,6 +70,8 @@ fun CardListScreen(
     
     var showAddCardSheet by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var cardToDelete by remember { mutableStateOf<com.freeme.cardbox.data.model.Card?>(null) }
+    var revealedCardId by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
         topBar = {
@@ -76,7 +79,10 @@ fun CardListScreen(
                 SelectionTopBar(
                     selectedCount = uiState.selectedIds.size,
                     isAllSelected = uiState.selectedIds.size == uiState.cards.size && uiState.cards.isNotEmpty(),
-                    onCloseSelection = { viewModel.toggleEditMode(false) },
+                    onCloseSelection = { 
+                        viewModel.toggleEditMode(false)
+                        revealedCardId = null 
+                    },
                     onSelectAll = { viewModel.selectAll(uiState.selectedIds.size != uiState.cards.size) },
                     onDeleteClick = { showDeleteDialog = true }
                 )
@@ -101,6 +107,12 @@ fun CardListScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null
+                ) {
+                    if (revealedCardId != null) revealedCardId = null
+                }
         ) {
             // 过滤排序栏 (非编辑模式时显示)
             if (!uiState.isEditMode) {
@@ -137,7 +149,13 @@ fun CardListScreen(
                                 .fillMaxWidth()
                                 .verticalScroll(rememberScrollState())
                                 .heightIn(min = minHeight)
-                                .padding(16.dp),
+                                .padding(16.dp)
+                                .clickable(
+                                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    if (revealedCardId != null) revealedCardId = null
+                                },
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             uiState.cards.forEach { card ->
@@ -147,12 +165,29 @@ fun CardListScreen(
                                     bank = bank,
                                     isEditMode = uiState.isEditMode,
                                     isSelected = uiState.selectedIds.contains(card.id),
-                                    onCardClick = { onCardClick(card.id) },
+                                    isRevealed = revealedCardId == card.id,
+                                    onReveal = { revealedCardId = card.id },
+                                    onCollapse = { 
+                                        if (revealedCardId == card.id) revealedCardId = null 
+                                    },
+                                    onCardClick = { 
+                                        if (revealedCardId != null) {
+                                            revealedCardId = null
+                                        } else {
+                                            onCardClick(card.id) 
+                                        }
+                                    },
                                     onCardLongClick = { 
+                                        revealedCardId = null
                                         viewModel.toggleEditMode(true)
                                         viewModel.toggleSelection(card.id)
                                     },
-                                    onSelectionChange = { viewModel.toggleSelection(card.id) }
+                                    onSelectionChange = { viewModel.toggleSelection(card.id) },
+                                    onDeleteClick = {
+                                        cardToDelete = it
+                                        showDeleteDialog = true
+                                        revealedCardId = null
+                                    }
                                 )
                             }
                         }
@@ -178,15 +213,29 @@ fun CardListScreen(
     }
     
     if (showDeleteDialog) {
+        val deleteCount = if (cardToDelete != null) 1 else uiState.selectedIds.size
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
+            onDismissRequest = { 
+                showDeleteDialog = false 
+                cardToDelete = null
+            },
             title = { Text(stringResource(R.string.delete_card)) },
-            text = { Text(stringResource(R.string.delete_dialog_message_template, uiState.selectedIds.size)) },
+            text = { Text(stringResource(R.string.delete_dialog_message_template, deleteCount)) },
             confirmButton = {
                 Button(
                     onClick = {
-                        viewModel.deleteSelectedCards()
+                        if (cardToDelete != null) {
+                            // Single delete
+                             // We don't have single delete in VM exposed directly for list screen usage conveniently
+                             // But we can assume we might need to add it or use select logic
+                             // Actually AddCardViewModel has deleteCard, but CardListViewModel has deleteSelectedCards
+                             // Let's modify CardListViewModel to support deleting a specific list of IDs or just update selection
+                             viewModel.deleteCard(cardToDelete!!.id)
+                        } else {
+                            viewModel.deleteSelectedCards()
+                        }
                         showDeleteDialog = false
+                        cardToDelete = null
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
@@ -194,7 +243,10 @@ fun CardListScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { 
+                    showDeleteDialog = false 
+                    cardToDelete = null
+                }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
