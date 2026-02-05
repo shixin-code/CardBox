@@ -147,7 +147,7 @@ fun AddCardScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
                 actions = {
@@ -222,12 +222,36 @@ fun AddCardScreen(
             
             // Expiry & CVV
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                var expiryValue by remember(uiState.expiryDate) {
+                    mutableStateOf(
+                        androidx.compose.ui.text.input.TextFieldValue(
+                            text = uiState.expiryDate,
+                            selection = androidx.compose.ui.text.TextRange(uiState.expiryDate.length)
+                        )
+                    )
+                }
                 OutlinedTextField(
-                    value = uiState.expiryDate,
-                    onValueChange = viewModel::updateExpiryDate,
+                    value = expiryValue,
+                    onValueChange = { newValue ->
+                        var filtered = newValue.text.filter { it.isDigit() || it == '/' }
+                        if (filtered.length > 5) {
+                            filtered = filtered.take(5)
+                        }
+                        // Automatically append '/' after 2 digits if typing forward
+                        if (filtered.length == 2 && uiState.expiryDate.length < 2) {
+                            filtered += "/"
+                        }
+                        
+                        viewModel.updateExpiryDate(filtered)
+                        // If we modified the text (e.g. added '/'), ensure cursor is at the end
+                        expiryValue = newValue.copy(
+                            text = filtered,
+                            selection = androidx.compose.ui.text.TextRange(filtered.length)
+                        )
+                    },
                     label = { Text(stringResource(R.string.label_expiry_date_format)) },
                     modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     singleLine = true
                 )
                 
