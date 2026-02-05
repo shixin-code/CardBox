@@ -41,3 +41,14 @@ val Success = Color(0xFF22C55E)
 // Divider
 val DividerLight = Color(0xFFE5E7EB)
 val DividerDark = Color(0xFF324D67)
+
+// Badge Colors
+val BadgeCreditBg = Color(0xFFEEF2FF)
+val BadgeCreditText = Color(0xFF4338CA)
+val BadgeCreditBgDark = Color(0xFF3730A3)
+val BadgeCreditTextDark = Color(0xFFC7D2FE)
+
+val BadgeDebitBg = Color(0xFFD1FAE5)
+val BadgeDebitText = Color(0xFF047857)
+val BadgeDebitBgDark = Color(0xFF064E3B)
+val BadgeDebitTextDark = Color(0xFF6EE7B7)

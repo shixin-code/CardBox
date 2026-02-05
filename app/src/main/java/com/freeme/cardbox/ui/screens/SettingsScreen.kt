@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.freeme.cardbox.R
-import com.freeme.cardbox.ui.theme.Primary
+
 import com.freeme.cardbox.ui.theme.TextHint
 import com.freeme.cardbox.util.SecurityManager
 import com.freeme.cardbox.util.LanguageManager
@@ -514,7 +514,7 @@ private fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
-        color = Primary,
+        color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
     )

@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.freeme.cardbox.R
-import com.freeme.cardbox.ui.theme.Primary
 import com.freeme.cardbox.util.SecurityManager
 
 @Composable
@@ -111,7 +110,7 @@ fun LockScreen(
             Icon(
                 painter = painterResource(id = R.drawable.ic_lock),
                 contentDescription = null,
-                tint = Primary,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(64.dp)
             )
             
@@ -144,7 +143,7 @@ fun LockScreen(
                 Text(
                     text = "• ".repeat(enteredPassword.length).ifEmpty { stringResource(R.string.lock_password_hint) },
                     fontSize = if (enteredPassword.isEmpty()) 16.sp else 32.sp,
-                    color = if (enteredPassword.isEmpty()) MaterialTheme.colorScheme.outline else Primary,
+                    color = if (enteredPassword.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -225,11 +224,11 @@ fun LockScreen(
                     Icon(
                         painter = painterResource(id = R.drawable.ic_fingerprint),
                         contentDescription = null,
-                        tint = Primary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.lock_use_fingerprint), color = Primary)
+                    Text(stringResource(R.string.lock_use_fingerprint), color = MaterialTheme.colorScheme.primary)
                 }
             }
         }

@@ -80,7 +80,7 @@ fun AddCardTypeSheet(
                 title = stringResource(R.string.card_type_credit),
                 subtitle = stringResource(R.string.desc_card_type_credit),
                 iconResId = R.drawable.ic_credit_card, // Assuming same icon
-                iconBgColor = Color(0xFF3B82F6), // Blue
+                iconBgColor = CardCreditBgStart, // Blue
                 onClick = onCreditCardClick
             )
 
@@ -93,7 +93,7 @@ fun AddCardTypeSheet(
                 title = stringResource(R.string.card_type_debit),
                 subtitle = stringResource(R.string.desc_card_type_debit),
                 iconResId = R.drawable.ic_credit_card, // Reusing icon
-                iconBgColor = Color(0xFF10B981), // Green
+                iconBgColor = CardDebitBgStart, // Green
                 onClick = onDebitCardClick
             )
             

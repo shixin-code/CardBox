@@ -33,9 +33,9 @@ fun DrawerContent(
     onSettingsClick: () -> Unit
 ) {
     val context = LocalContext.current
-    val backgroundColor = Color(0xFF161B22) // Dark background from design
-    val contentColor = Color.White
-    val secondaryContentColor = Color.White.copy(alpha = 0.6f)
+    val backgroundColor = MaterialTheme.colorScheme.surface
+    val contentColor = MaterialTheme.colorScheme.onSurface
+    val secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
         modifier = Modifier
@@ -59,7 +59,7 @@ fun DrawerContent(
             ) {
                 Text(
                     text = "U",
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp
                 )

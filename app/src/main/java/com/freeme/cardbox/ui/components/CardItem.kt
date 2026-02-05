@@ -42,8 +42,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.freeme.cardbox.ui.theme.BadgeCreditBg
+import com.freeme.cardbox.ui.theme.BadgeCreditBgDark
+import com.freeme.cardbox.ui.theme.BadgeCreditText
+import com.freeme.cardbox.ui.theme.BadgeCreditTextDark
+import com.freeme.cardbox.ui.theme.BadgeDebitBg
+import com.freeme.cardbox.ui.theme.BadgeDebitBgDark
+import com.freeme.cardbox.ui.theme.BadgeDebitText
+import com.freeme.cardbox.ui.theme.BadgeDebitTextDark
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -465,17 +474,14 @@ fun CardTypeBadge(
 ) {
     val (bgColor, textColor, textRes) = when (cardType) {
         CardType.CREDIT -> Triple(
-            // Using logic derived from colors.xml
-            // badge_credit_bg = #EEF2FF (Light Indigo) 
-            // In Theme we might not have it exposed directly, so hardcoding or using close specific colors
-            Color(0xFFEEF2FF),
-            Color(0xFF4338CA), // badge_credit_text
+            if (isSystemInDarkTheme()) BadgeCreditBgDark else BadgeCreditBg,
+            if (isSystemInDarkTheme()) BadgeCreditTextDark else BadgeCreditText,
             stringResource(R.string.card_type_credit)
         )
 
         CardType.DEBIT -> Triple(
-            Color(0xFFD1FAE5), // badge_debit_bg
-            Color(0xFF047857), // badge_debit_text
+            if (isSystemInDarkTheme()) BadgeDebitBgDark else BadgeDebitBg,
+            if (isSystemInDarkTheme()) BadgeDebitTextDark else BadgeDebitText,
             stringResource(R.string.card_type_debit)
         )
     }

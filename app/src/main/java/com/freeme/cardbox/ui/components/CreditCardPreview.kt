@@ -39,6 +39,10 @@ import com.freeme.cardbox.data.model.Card
 import com.freeme.cardbox.data.model.CardBrand
 import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.ui.theme.CardBoxTheme
+import com.freeme.cardbox.ui.theme.CardCreditBgStart
+import com.freeme.cardbox.ui.theme.CardCreditBgEnd
+import com.freeme.cardbox.ui.theme.CardDebitBgStart
+import com.freeme.cardbox.ui.theme.CardDebitBgEnd
 
 @Composable
 fun CreditCardPreview(
@@ -52,9 +56,9 @@ fun CreditCardPreview(
     val gradientBrush = remember(card.cardType) {
         Brush.linearGradient(
             colors = if (card.cardType == CardType.CREDIT) {
-                listOf(Color(0xFF3B82F6), Color(0xFF1E40AF)) // Blue gradients
+                listOf(CardCreditBgStart, CardCreditBgEnd) // Blue gradients
             } else {
-                listOf(Color(0xFF10B981), Color(0xFF047857)) // Green gradients
+                listOf(CardDebitBgStart, CardDebitBgEnd) // Green gradients
             }
         )
     }

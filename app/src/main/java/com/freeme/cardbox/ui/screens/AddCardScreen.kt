@@ -65,7 +65,6 @@ import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.ui.components.BankSelectorSheet
 import com.freeme.cardbox.ui.components.CreditCardPreview
 import com.freeme.cardbox.ui.theme.CardBoxTheme
-import com.freeme.cardbox.ui.theme.Primary
 import com.freeme.cardbox.ui.viewmodel.AddCardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -313,7 +312,7 @@ fun AddCardScreen(
             // Credit Card Specifics
             if (uiState.cardType == CardType.CREDIT) {
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(stringResource(R.string.label_billing_settings), style = MaterialTheme.typography.labelLarge, color = Primary)
+                Text(stringResource(R.string.label_billing_settings), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 
                 OutlinedTextField(
                     value = uiState.creditLimit,
@@ -348,7 +347,7 @@ fun AddCardScreen(
             
             // Tags
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.label_tags), style = MaterialTheme.typography.labelLarge, color = Primary)
+                Text(stringResource(R.string.label_tags), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { showAddTagDialog = true }) {
                     Icon(Icons.Default.Add, null)
