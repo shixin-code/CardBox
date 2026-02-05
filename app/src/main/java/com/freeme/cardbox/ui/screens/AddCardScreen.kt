@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -159,22 +162,52 @@ fun AddCardScreen(
         ) {
             // Preview
             Box(Modifier.clickable { onScanClick() }) {
-                // Construct temporary card for preview
-                val previewCard = Card(
-                    id = 0,
-                    name = uiState.name.ifEmpty { stringResource(R.string.preview_card_name) },
-                    cardNumber = uiState.cardNumber.ifEmpty { "0000 0000 0000 0000" },
-                    cardType = uiState.cardType,
-                    cardBrand = uiState.cardBrand,
-                    bankId = uiState.selectedBank?.id,
-                    holderName = uiState.holderName.ifEmpty { stringResource(R.string.preview_holder_name) },
-                    expiryDate = uiState.expiryDate.ifEmpty { stringResource(R.string.preview_expiry_date) },
-                    cvv = uiState.cvv,
-                    tags = emptyList(), // Not shown in preview usually
-                    createdAt = 0L,
-                    updatedAt = 0L
-                )
-                CreditCardPreview(card = previewCard, bank = uiState.selectedBank)
+                if (uiState.scannedImageUri != null) {
+                    Box(modifier = Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
+                         AndroidView(
+                             factory = { ctx ->
+                                 android.widget.ImageView(ctx).apply {
+                                     scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                                     clipToOutline = true
+                                     background = context.getDrawable(com.freeme.cardbox.R.drawable.bg_card_preview) // Fallback or placeholder
+                                 }
+                             },
+                             update = { imageView ->
+                                  val uri = android.net.Uri.parse(uiState.scannedImageUri)
+                                  imageView.setImageURI(uri) 
+                             },
+                             modifier = Modifier.matchParentSize().clip(RoundedCornerShape(16.dp))
+                         )
+                         
+                         // Identify Button Overlay
+                         Button(
+                             onClick = { viewModel.identifyCard(context) },
+                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                             modifier = Modifier.align(Alignment.Center)
+                         ) {
+                             Icon(painterResource(R.drawable.ic_photo_camera), contentDescription = null) // Reusing camera icon or find a better one
+                             Spacer(Modifier.width(8.dp))
+                             Text("识别卡号") // "Identify Card Number"
+                         }
+                    }
+                } else {
+                    // Construct temporary card for preview
+                    val previewCard = Card(
+                        id = 0,
+                        name = uiState.name.ifEmpty { stringResource(R.string.preview_card_name) },
+                        cardNumber = uiState.cardNumber.ifEmpty { "0000 0000 0000 0000" },
+                        cardType = uiState.cardType,
+                        cardBrand = uiState.cardBrand,
+                        bankId = uiState.selectedBank?.id,
+                        holderName = uiState.holderName.ifEmpty { stringResource(R.string.preview_holder_name) },
+                        expiryDate = uiState.expiryDate.ifEmpty { stringResource(R.string.preview_expiry_date) },
+                        cvv = uiState.cvv,
+                        tags = emptyList(), // Not shown in preview usually
+                        createdAt = 0L,
+                        updatedAt = 0L
+                    )
+                    CreditCardPreview(card = previewCard, bank = uiState.selectedBank)
+                }
             }
             
             Spacer(modifier = Modifier.height(24.dp))

@@ -82,7 +82,8 @@ import kotlin.math.roundToInt
 @Composable
 fun ScanCardScreen(
     onBackClick: () -> Unit,
-    onManualInputClick: () -> Unit
+    onManualInputClick: () -> Unit,
+    onCardScanned: (String) -> Unit
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -179,20 +180,30 @@ fun ScanCardScreen(
                 }
             },
             onCaptureClick = {
+                val photoFile = java.io.File(
+                    context.cacheDir,
+                    "scan_${System.currentTimeMillis()}.jpg"
+                )
+                
+                val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile).build()
+                
                 Toast.makeText(context, "Capturing...", Toast.LENGTH_SHORT).show()
-                // Mock capture logic
+                
                 imageCapture.takePicture(
-                   ContextCompat.getMainExecutor(context),
-                   object : ImageCapture.OnImageCapturedCallback() {
-                       override fun onCaptureSuccess(image: androidx.camera.core.ImageProxy) {
-                           image.close()
-                           Toast.makeText(context, "Card captured! Analyzing...", Toast.LENGTH_SHORT).show()
-                           // Simulate success
-                       }
-                       override fun onError(exception: androidx.camera.core.ImageCaptureException) {
-                           Log.e("Scan", "Capture failed", exception)
-                       }
-                   }
+                    outputOptions,
+                    ContextCompat.getMainExecutor(context),
+                    object : ImageCapture.OnImageSavedCallback {
+                        override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+                            val savedUri = android.net.Uri.fromFile(photoFile)
+                            Log.d("Scan", "Image saved to: $savedUri")
+                            onCardScanned(savedUri.toString())
+                        }
+
+                        override fun onError(exception: androidx.camera.core.ImageCaptureException) {
+                            Log.e("Scan", "Capture failed: ${exception.message}", exception)
+                            Toast.makeText(context, "Capture failed", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 )
             },
             onGalleryClick = {

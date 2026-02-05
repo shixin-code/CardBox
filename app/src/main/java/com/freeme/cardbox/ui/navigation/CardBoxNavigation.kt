@@ -187,13 +187,12 @@ fun CardBoxApp() {
                 factory = AddCardViewModelFactory(cardRepository, bankRepository, cardId, cardType)
             )
             
-            // Handle returned scanned number
+            // Handle returned scanned image
             val saveStateHandle = backStackEntry.savedStateHandle
-            val scannedNumber = saveStateHandle.get<String>("scanned_number")
-            if (scannedNumber != null) {
-                // We need to ensure this is only consumed once
-                viewModel.updateCardNumber(scannedNumber)
-                saveStateHandle.remove<String>("scanned_number")
+            val scannedImageUri = saveStateHandle.get<String>("scanned_image_uri")
+            if (scannedImageUri != null) {
+                viewModel.setScannedImage(scannedImageUri)
+                saveStateHandle.remove<String>("scanned_image_uri")
             }
 
             AddCardScreen(
@@ -215,7 +214,13 @@ fun CardBoxApp() {
         composable(Routes.Scan) {
             ScanCardScreen(
                 onBackClick = { navController.navigateUp() },
-                onManualInputClick = { navController.navigateUp() }
+                onManualInputClick = { navController.navigateUp() },
+                onCardScanned = { uri ->
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("scanned_image_uri", uri)
+                    navController.popBackStack()
+                }
             )
         }
 

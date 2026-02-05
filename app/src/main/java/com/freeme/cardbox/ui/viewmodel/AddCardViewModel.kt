@@ -21,6 +21,7 @@ data class AddCardUiState(
     val isSaving: Boolean = false,
     val cardId: Long? = null,
     val cardType: CardType = CardType.CREDIT,
+    val scannedImageUri: String? = null,
     
     // Form Data
     val name: String = "",
@@ -256,6 +257,44 @@ class AddCardViewModel(
                 _uiState.value = _uiState.value.copy(selectedBank = null)
             }
         }
+    }
+
+    fun setScannedImage(uri: String?) {
+        _uiState.value = _uiState.value.copy(scannedImageUri = uri)
+    }
+
+    fun identifyCard(context: android.content.Context) {
+        val uriStr = _uiState.value.scannedImageUri ?: return
+        val uri = android.net.Uri.parse(uriStr)
+        
+        _uiState.value = _uiState.value.copy(isLoading = true)
+        
+        com.freeme.cardbox.util.CardOcrHelper.analyzeImage(
+            context,
+            uri,
+            onResult = { cardNumber ->
+                if (cardNumber != null) {
+                    val brand = detectCardBrand(cardNumber)
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        cardNumber = cardNumber,
+                        cardBrand = brand,
+                        scannedImageUri = null 
+                    )
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = "Unable to recognize card number"
+                    )
+                }
+            },
+            onError = { e ->
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = "Recognition failed: ${e.message}"
+                )
+            }
+        )
     }
 }
 
