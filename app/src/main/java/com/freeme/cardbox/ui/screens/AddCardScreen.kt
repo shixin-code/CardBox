@@ -134,6 +134,12 @@ fun AddCardScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { onScanClick() }) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_photo_camera),
+                            contentDescription = stringResource(R.string.scan_card)
+                        )
+                    }
                     IconButton(onClick = { viewModel.saveCard() }) {
                         Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save))
                     }

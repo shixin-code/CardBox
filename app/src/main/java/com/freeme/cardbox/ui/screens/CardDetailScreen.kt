@@ -132,8 +132,7 @@ fun CardDetailContent(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
-                // Card Preview
-                Box(modifier = Modifier.clickable { onScanClick() }) {
+                Box(modifier = Modifier) {
                     CreditCardPreview(
                         card = card,
                         bank = bank

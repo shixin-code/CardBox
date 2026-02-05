@@ -69,7 +69,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.freeme.cardbox.R
 import java.util.concurrent.Executors
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.roundToInt
+
 
 @Composable
 fun ScanCardScreen(
@@ -128,24 +132,27 @@ fun ScanCardScreen(
                     val executor = ContextCompat.getMainExecutor(context)
                     
                     cameraProviderFuture.addListener({
-                        val cameraProvider = cameraProviderFuture.get()
-                        val preview = Preview.Builder().build().also {
-                            it.setSurfaceProvider(previewView.surfaceProvider)
-                        }
-                        
-                        // TODO: Add ImageAnalysis for OCR
-                        
-                        val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-                        
                         try {
-                            cameraProvider.unbindAll()
-                            camera = cameraProvider.bindToLifecycle(
-                                lifecycleOwner,
-                                cameraSelector,
-                                preview
-                            )
+                            val cameraProvider = cameraProviderFuture.get()
+                            val preview = Preview.Builder().build().also {
+                                it.setSurfaceProvider(previewView.surfaceProvider)
+                            }
+                            
+                            val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
+                            
+                            if (cameraProvider.hasCamera(cameraSelector)) {
+                                cameraProvider.unbindAll()
+                                camera = cameraProvider.bindToLifecycle(
+                                    lifecycleOwner,
+                                    cameraSelector,
+                                    preview
+                                )
+                            } else {
+                                Toast.makeText(context, "Device has no back camera", Toast.LENGTH_SHORT).show()
+                            }
                         } catch (e: Exception) {
-                            Log.e("ScanCardScreen", "Use case binding failed", e)
+                            Log.e("ScanCardScreen", "Camera initialization failed", e)
+                            Toast.makeText(context, "Camera init failed", Toast.LENGTH_SHORT).show()
                         }
                     }, executor)
                 }
@@ -261,14 +268,73 @@ fun ScanOverlay(
 
 @Composable
 fun BoxScope.CornerImage(resId: Int, alignment: Alignment) {
-    // Assuming 40dp corners
-    androidx.compose.foundation.Image(
-        painter = painterResource(resId),
-        contentDescription = null,
+    // Manually draw corners to avoid "Only VectorDrawables..." crash with shape XMLs
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val strokeWidth = 4.dp
+    val cornerradius = 12.dp
+    val size = 40.dp
+    
+    androidx.compose.foundation.Canvas(
         modifier = Modifier
-            .size(40.dp)
+            .size(size)
             .align(alignment)
-    )
+    ) {
+        val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
+        val w = size.toPx()
+        val h = size.toPx()
+        val r = cornerradius.toPx()
+        
+        when (alignment) {
+            Alignment.TopStart -> {
+                drawPath(
+                    path = Path().apply {
+                        moveTo(0f, r + 10f) // start slightly down
+                        lineTo(0f, r)
+                        quadraticBezierTo(0f, 0f, r, 0f)
+                        lineTo(r + 10f, 0f)
+                    },
+                    color = primaryColor,
+                    style = stroke
+                )
+            }
+            Alignment.TopEnd -> {
+                drawPath(
+                    path = Path().apply {
+                        moveTo(w - (r + 10f), 0f)
+                        lineTo(w - r, 0f)
+                        quadraticBezierTo(w, 0f, w, r)
+                        lineTo(w, r + 10f)
+                    },
+                    color = primaryColor,
+                    style = stroke
+                )
+            }
+            Alignment.BottomStart -> {
+                drawPath(
+                    path = Path().apply {
+                        moveTo(0f, h - (r + 10f))
+                        lineTo(0f, h - r)
+                        quadraticBezierTo(0f, h, r, h)
+                        lineTo(r + 10f, h)
+                    },
+                    color = primaryColor,
+                    style = stroke
+                )
+            }
+            Alignment.BottomEnd -> {
+                drawPath(
+                    path = Path().apply {
+                        moveTo(w - (r + 10f), h)
+                        lineTo(w - r, h)
+                        quadraticBezierTo(w, h, w, h - r)
+                        lineTo(w, h - (r + 10f))
+                    },
+                    color = primaryColor,
+                    style = stroke
+                )
+            }
+        }
+    }
 }
 
 @Composable
