@@ -57,6 +57,7 @@ import com.freeme.cardbox.ui.theme.Primary
 import com.freeme.cardbox.ui.theme.TextHint
 import com.freeme.cardbox.util.SecurityManager
 import com.freeme.cardbox.util.LanguageManager
+import com.freeme.cardbox.util.ThemeManager
 import com.freeme.cardbox.BuildConfig
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -70,16 +71,18 @@ fun SettingsScreen(
     val context = LocalContext.current
     val securityManager = remember { SecurityManager.getInstance(context) }
     val languageManager = remember { LanguageManager.getInstance(context) }
+    val themeManager = remember { ThemeManager.getInstance(context) }
     
     // State from SecurityManager
-    var isDarkTheme by remember { mutableStateOf(false) }
+    var currentTheme by remember { mutableStateOf(themeManager.getThemeMode()) }
     var hasPassword by remember { mutableStateOf(securityManager.hasPassword()) }
     var isFingerprintEnabled by remember { mutableStateOf(securityManager.isFingerprintEnabled()) }
     
     // Dialog states
     var showPasswordDialog by remember { mutableStateOf(false) }
     var showClearPasswordDialog by remember { mutableStateOf(false) }
-
+    
+    var showThemeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showAutoLockDialog by remember { mutableStateOf(false) }
     
@@ -120,12 +123,17 @@ fun SettingsScreen(
             // Display Section
             SettingsSectionHeader(title = stringResource(R.string.settings_section_display))
             
-            SettingsSwitchItem(
+            val themeSubtitle = when(currentTheme) {
+                ThemeManager.THEME_LIGHT -> stringResource(R.string.theme_light)
+                ThemeManager.THEME_DARK -> stringResource(R.string.theme_dark)
+                else -> stringResource(R.string.theme_system)
+            }
+            
+            SettingsClickableItem(
                 icon = R.drawable.ic_dark_mode,
-                title = stringResource(R.string.settings_dark_mode),
-                subtitle = stringResource(R.string.settings_dark_mode_desc),
-                checked = isDarkTheme,
-                onCheckedChange = { isDarkTheme = it }
+                title = stringResource(R.string.settings_theme),
+                subtitle = themeSubtitle,
+                onClick = { showThemeDialog = true }
             )
             
             SettingsClickableItem(
@@ -227,7 +235,7 @@ fun SettingsScreen(
                 val baseVersion = BuildConfig.VERSION_NAME
                 if (BuildConfig.DEBUG) {
                     val sdf = SimpleDateFormat("yyyy.MM.dd.HH:mm", Locale.getDefault())
-                    "$baseVersion-${sdf.format(Date())}"
+                    "$baseVersion-${sdf.format(Date(BuildConfig.BUILD_TIME))}"
                 } else {
                     baseVersion
                 }
@@ -272,6 +280,19 @@ fun SettingsScreen(
             onChangePassword = {
                 showClearPasswordDialog = false
                 showPasswordDialog = true
+            }
+        )
+    }
+
+    // Theme Selection Dialog
+    if (showThemeDialog) {
+        ThemeSelectionDialog(
+            currentTheme = currentTheme,
+            onDismiss = { showThemeDialog = false },
+            onThemeSelected = { themeMode ->
+                themeManager.setThemeMode(themeMode)
+                currentTheme = themeMode
+                showThemeDialog = false
             }
         )
     }
@@ -642,6 +663,61 @@ private fun LanguageSelectionDialog(
         },
         confirmButton = {
             TextButton(onClick = { onLanguageSelected(selectedOption) }) {
+                Text(stringResource(R.string.confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun ThemeSelectionDialog(
+    currentTheme: String,
+    onDismiss: () -> Unit,
+    onThemeSelected: (String) -> Unit
+) {
+    val themes = listOf(
+        Triple(ThemeManager.THEME_SYSTEM, stringResource(R.string.theme_system), "System"),
+        Triple(ThemeManager.THEME_LIGHT, stringResource(R.string.theme_light), "Light"),
+        Triple(ThemeManager.THEME_DARK, stringResource(R.string.theme_dark), "Dark")
+    )
+    
+    // Remember selected option to show immediately
+    var selectedOption by remember { mutableStateOf(currentTheme) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_title_theme)) },
+        text = {
+            Column {
+                themes.forEach { (mode, label, _) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { selectedOption = mode }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = (mode == selectedOption),
+                            onClick = { selectedOption = mode }
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onThemeSelected(selectedOption) }) {
                 Text(stringResource(R.string.confirm))
             }
         },

@@ -248,4 +248,12 @@
     <string name="timeout_10_min">10 分钟</string>
     <string name="timeout_30_min">30 分钟</string>
     <string name="timeout_never">永不</string>
+
+    <!-- Theme Settings -->
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_desc">选择您偏好的主题</string>
+    <string name="dialog_title_theme">选择主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色模式</string>
+    <string name="theme_dark">深色模式</string>
 </resources>

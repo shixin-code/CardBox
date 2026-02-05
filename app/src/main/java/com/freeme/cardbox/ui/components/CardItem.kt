@@ -78,7 +78,9 @@ fun CardItem(
                 onLongClick = { onCardLongClick(card) }
             ),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
@@ -125,14 +127,14 @@ fun CardItem(
                             Text(
                                 text = card.getMaskedCardNumber(),
                                 style = MaterialTheme.typography.bodyMedium.copy(
-                                    color = TextHint
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                             if (bank != null) {
                                 Text(
                                     text = " | ${bank.name}",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        color = TextHint,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontWeight = FontWeight.Normal
                                     ),
                                     modifier = Modifier.padding(start = 4.dp)
@@ -227,7 +229,7 @@ fun CardItem(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_drag_handle),
                     contentDescription = "Drag Handle",
-                    tint = TextHint,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
             }

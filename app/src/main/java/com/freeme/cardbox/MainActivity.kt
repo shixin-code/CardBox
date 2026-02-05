@@ -30,6 +30,9 @@ class MainActivity : AppCompatActivity() {
         // Initialize language
         com.freeme.cardbox.util.LanguageManager.getInstance(this).initLanguage()
         
+        // Initialize theme
+        com.freeme.cardbox.util.ThemeManager.getInstance(this).initTheme()
+        
         // 注册锁屏监听
         val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
         registerReceiver(screenOffReceiver, filter)

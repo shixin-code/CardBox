@@ -24,6 +24,8 @@ private val DarkColorScheme = darkColorScheme(
     background = BackgroundDark,
     surface = SurfaceDark,
     onSurface = TextPrimaryDark,
+    surfaceVariant = SurfaceDarkElevated,
+    onSurfaceVariant = TextSecondaryDark,
     onBackground = TextPrimaryDark,
     error = Error,
 )
@@ -37,14 +39,10 @@ private val LightColorScheme = lightColorScheme(
     background = BackgroundLight,
     surface = SurfaceLight,
     onSurface = TextPrimaryLight,
+    surfaceVariant = SurfaceLight,
+    onSurfaceVariant = TextSecondaryLight,
     onBackground = TextPrimaryLight,
     error = Error
-    
-    /* Other default colors to override
-    surfaceVariant = Color(0xFFE1E2EC),
-    onSurfaceVariant = Color(0xFF44474F),
-    outline = Color(0xFF74777F)
-    */
 )
 
 @Composable
