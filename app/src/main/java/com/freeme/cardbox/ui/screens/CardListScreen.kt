@@ -62,6 +62,7 @@ fun CardListScreen(
     onLockClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
     
     // Back Handling for edit mode
     BackHandler(enabled = uiState.isEditMode) {
@@ -72,6 +73,7 @@ fun CardListScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var cardToDelete by remember { mutableStateOf<com.freeme.cardbox.data.model.Card?>(null) }
     var revealedCardId by remember { mutableStateOf<Long?>(null) }
+    var activeMenuCardId by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
         topBar = {
@@ -166,27 +168,56 @@ fun CardListScreen(
                                     isEditMode = uiState.isEditMode,
                                     isSelected = uiState.selectedIds.contains(card.id),
                                     isRevealed = revealedCardId == card.id,
-                                    onReveal = { revealedCardId = card.id },
+                                    onReveal = { 
+                                        revealedCardId = card.id 
+                                        activeMenuCardId = null
+                                    },
                                     onCollapse = { 
                                         if (revealedCardId == card.id) revealedCardId = null 
                                     },
                                     onCardClick = { 
-                                        if (revealedCardId != null) {
+                                        if (revealedCardId != null || activeMenuCardId != null) {
                                             revealedCardId = null
+                                            activeMenuCardId = null
                                         } else {
                                             onCardClick(card.id) 
                                         }
                                     },
                                     onCardLongClick = { 
                                         revealedCardId = null
+                                        activeMenuCardId = card.id
+                                    },
+                                    isMenuExpanded = activeMenuCardId == card.id,
+                                    onMenuDismiss = { activeMenuCardId = null },
+                                    onMultiSelectClick = {
+                                        activeMenuCardId = null
                                         viewModel.toggleEditMode(true)
                                         viewModel.toggleSelection(card.id)
+                                    },
+                                    onCopyClick = {
+                                        activeMenuCardId = null
+                                        // TODO: Implement copy logic in CardListScreen or pass context
+                                        val clipboard = androidx.core.content.ContextCompat.getSystemService(
+                                            context, 
+                                            android.content.ClipboardManager::class.java
+                                        )
+                                        val clip = android.content.ClipData.newPlainText(
+                                            "Card Info",
+                                            "${bank?.name ?: ""} | ${card.holderName} | ${card.cardNumber}"
+                                        )
+                                        clipboard?.setPrimaryClip(clip)
+                                        android.widget.Toast.makeText(
+                                             context,
+                                             "已复制: ${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}",
+                                             android.widget.Toast.LENGTH_SHORT
+                                        ).show()
                                     },
                                     onSelectionChange = { viewModel.toggleSelection(card.id) },
                                     onDeleteClick = {
                                         cardToDelete = it
                                         showDeleteDialog = true
                                         revealedCardId = null
+                                        activeMenuCardId = null
                                     }
                                 )
                             }
