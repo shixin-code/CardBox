@@ -161,7 +161,7 @@ fun CreditCardPreview(
 
                 // Card Number
                 Text(
-                    text = formatCardNumber(card.cardNumber),
+                    text = card.getMaskedCardNumber(),
                     fontFamily = FontFamily.Monospace,
                     color = Color.White,
                     fontSize = 20.sp,

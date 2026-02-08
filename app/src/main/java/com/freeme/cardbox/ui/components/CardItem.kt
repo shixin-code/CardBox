@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -80,6 +81,7 @@ fun CardItem(
     onCardLongClick: (Card) -> Unit,
     onSelectionChange: (Boolean) -> Unit,
     onDeleteClick: (Card) -> Unit = {},
+    onEditClick: () -> Unit = {},
     isRevealed: Boolean = false,
     onReveal: () -> Unit = {},
     onCollapse: () -> Unit = {},
@@ -95,37 +97,74 @@ fun CardItem(
         isRevealed = isRevealed,
         onReveal = onReveal,
         onCollapse = onCollapse,
-        actionWidth = 80.dp,
+        actionWidth = 160.dp,
         actions = {
-            Box(
+            Row(
                 modifier = Modifier
-                    .width(80.dp)
+                    .width(160.dp)
                     .fillMaxHeight()
                     .padding(vertical = 4.dp)
-                    .padding(start = 16.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .clickable { onDeleteClick(card) },
-                contentAlignment = Alignment.Center
+                    .padding(start = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.width(80.dp)
+                // Edit Action
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                        .clickable { onEditClick() },
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Delete,
-                        contentDescription = stringResource(R.string.cd_delete_button),
-                        tint = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.delete),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Edit,
+                            contentDescription = stringResource(R.string.edit),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.edit),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+
+                // Delete Action
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                        .clickable { onDeleteClick(card) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Delete,
+                            contentDescription = stringResource(R.string.cd_delete_button),
+                            tint = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.delete),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
                 }
             }
         }
@@ -182,8 +221,9 @@ fun CardItem(
                             Column(
                                 modifier = Modifier.weight(1f)
                             ) {
+                                val displayName = if (bank != null) "${bank.name} · ${card.name}" else card.name
                                 Text(
-                                    text = card.name,
+                                    text = displayName,
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -199,16 +239,6 @@ fun CardItem(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     )
-                                    if (bank != null) {
-                                        Text(
-                                            text = " | ${bank.name}",
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontWeight = FontWeight.Normal
-                                            ),
-                                            modifier = Modifier.padding(start = 4.dp)
-                                        )
-                                    }
                                 }
                             }
 
@@ -335,6 +365,19 @@ fun CardItem(
                         leadingIcon = {
                             Icon(
                                 imageVector = androidx.compose.material.icons.Icons.Default.CheckCircle,
+                                contentDescription = null
+                            )
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.edit)) },
+                        onClick = {
+                            onMenuDismiss()
+                            onEditClick()
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Default.Edit,
                                 contentDescription = null
                             )
                         }

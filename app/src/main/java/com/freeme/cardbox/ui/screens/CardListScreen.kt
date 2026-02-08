@@ -58,6 +58,7 @@ fun CardListScreen(
     viewModel: CardListViewModel,
     onCardClick: (Long) -> Unit,
     onAddCardClick: (CardType) -> Unit,
+    onEditCardClick: (Long) -> Unit,
     onSettingsClick: () -> Unit,
     onLockClick: () -> Unit
 ) {
@@ -210,6 +211,10 @@ fun CardListScreen(
                                              context.getString(R.string.format_copied_card, "${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}"),
                                              android.widget.Toast.LENGTH_SHORT
                                         ).show()
+                                    },
+                                    onEditClick = {
+                                        activeMenuCardId = null
+                                        onEditCardClick(card.id)
                                     },
                                     onSelectionChange = { viewModel.toggleSelection(card.id) },
                                     onDeleteClick = {

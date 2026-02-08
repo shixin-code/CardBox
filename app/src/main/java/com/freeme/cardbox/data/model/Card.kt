@@ -134,6 +134,9 @@ data class Card(
      * 获取格式化的卡号显示（带掩码）
      */
     fun getMaskedCardNumber(): String {
-        return "•••• ${getLastFourDigits()}"
+        if (cardNumber.length < 8) return cardNumber
+        val first4 = cardNumber.take(4)
+        val last4 = cardNumber.takeLast(4)
+        return "$first4 •••• •••• $last4"
     }
 }

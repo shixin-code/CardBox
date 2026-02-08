@@ -120,6 +120,9 @@ fun CardBoxApp() {
                 onAddCardClick = { cardType ->
                     navController.navigate(Routes.addCard(cardType))
                 },
+                onEditCardClick = { cardId ->
+                    navController.navigate(Routes.editCard(cardId))
+                },
                 onSettingsClick = {
                     navController.navigate(Routes.Settings)
                 },
