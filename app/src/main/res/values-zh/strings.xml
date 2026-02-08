@@ -270,4 +270,7 @@
     <string name="prefix_credit_limit">额度 %s</string>
     <string name="menu_multi_select">多选</string>
     <string name="menu_copy_info">复制基本信息</string>
+    <string name="reset_filters">重置筛选</string>
+    <string name="settings_version">版本 %s</string>
+    <string name="scan_card">扫描卡片</string>
 </resources>
