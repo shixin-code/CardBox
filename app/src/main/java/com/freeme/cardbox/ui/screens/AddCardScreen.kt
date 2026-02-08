@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -203,7 +204,8 @@ fun AddCardScreen(
                 onValueChange = viewModel::updateName,
                 label = { Text(stringResource(R.string.label_card_name)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
             )
             
             Spacer(modifier = Modifier.height(16.dp))
@@ -214,7 +216,10 @@ fun AddCardScreen(
                 onValueChange = viewModel::updateCardNumber,
                 label = { Text(stringResource(R.string.label_card_number)) },
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next
+                ),
                 singleLine = true
             )
 
@@ -251,7 +256,10 @@ fun AddCardScreen(
                     },
                     label = { Text(stringResource(R.string.label_expiry_date_format)) },
                     modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Next
+                    ),
                     singleLine = true
                 )
                 
@@ -261,7 +269,10 @@ fun AddCardScreen(
                     onValueChange = viewModel::updateCvv,
                     label = { Text(stringResource(R.string.label_cvv)) },
                     modifier = Modifier.weight(1f),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.NumberPassword,
+                        imeAction = ImeAction.Next
+                    ),
                     visualTransformation = if (isCvvVisible) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         IconButton(onClick = { isCvvVisible = !isCvvVisible }) {
@@ -286,7 +297,10 @@ fun AddCardScreen(
                 onValueChange = viewModel::updateHolderName,
                 label = { Text(stringResource(R.string.label_holder_name)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    imeAction = if (uiState.cardType == CardType.CREDIT) ImeAction.Next else ImeAction.Done
+                )
             )
             
             Spacer(modifier = Modifier.height(16.dp))
@@ -343,8 +357,12 @@ fun AddCardScreen(
                     onValueChange = viewModel::updateCreditLimit,
                     label = { Text(stringResource(R.string.label_credit_limit)) },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    prefix = { Text("¥ ") }
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    ),
+                    prefix = { Text("¥ ") },
+                    singleLine = true
                 )
                 
                 Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -353,16 +371,24 @@ fun AddCardScreen(
                         onValueChange = viewModel::updateBillingDay,
                         label = { Text(stringResource(R.string.label_billing_day)) },
                         modifier = Modifier.weight(1f),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        suffix = { Text(stringResource(R.string.suffix_day)) }
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next
+                        ),
+                        suffix = { Text(stringResource(R.string.suffix_day)) },
+                        singleLine = true
                     )
                     OutlinedTextField(
                         value = uiState.dueDay,
                         onValueChange = viewModel::updateDueDay,
                         label = { Text(stringResource(R.string.label_due_day)) },
                         modifier = Modifier.weight(1f),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        suffix = { Text(stringResource(R.string.suffix_day)) }
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        suffix = { Text(stringResource(R.string.suffix_day)) },
+                        singleLine = true
                     )
                 }
             }
