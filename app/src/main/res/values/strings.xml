@@ -273,4 +273,5 @@
     <string name="prefix_credit_limit">Limit %s</string>
     <string name="menu_multi_select">Multi-select</string>
     <string name="menu_copy_info">Copy Info</string>
+    <string name="reset_filters">Reset Filters</string>
 </resources>

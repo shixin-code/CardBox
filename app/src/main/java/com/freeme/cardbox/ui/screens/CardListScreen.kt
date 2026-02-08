@@ -130,7 +130,8 @@ fun CardListScreen(
                     onCardTypeChange = viewModel::setCardTypeFilter,
                     onBankChange = viewModel::setBankFilter,
                     onTagChange = viewModel::setTagFilter,
-                    onSortChange = viewModel::setSort
+                    onSortChange = viewModel::setSort,
+                    onResetClick = viewModel::resetFilters
                 )
             }
             

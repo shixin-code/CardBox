@@ -180,6 +180,12 @@ class CardListViewModel(
         _sortOrder.value = SortOrder.ASC
     }
 
+    fun resetFilters() {
+        _filterCardType.value = null
+        _filterBankId.value = null
+        _filterTag.value = null
+    }
+
     fun toggleEditMode(enabled: Boolean) {
         _isEditMode.value = enabled
         if (!enabled) {

@@ -8,8 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -18,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +58,7 @@ fun FilterSortBar(
     onBankChange: (Long?) -> Unit,
     onTagChange: (String?) -> Unit,
     onSortChange: (SortType, SortOrder) -> Unit,
+    onResetClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -128,6 +129,22 @@ fun FilterSortBar(
                     )
                 }
             }
+
+
+            // 4. 重置按钮 (如果有过滤项被选中则显示)
+            if (selectedCardType != null || selectedBankId != null || selectedTag != null) {
+                IconButton(
+                    onClick = onResetClick,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.reset_filters),
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         // 右侧: 排序按钮
@@ -178,11 +195,15 @@ private fun FilterDropdownChip(
             }
         }
 
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
+        MaterialTheme(
+            shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(16.dp))
         ) {
-            dropdownContent { expanded = false }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                dropdownContent { expanded = false }
+            }
         }
     }
 }
@@ -207,64 +228,68 @@ private fun SortButton(
             )
         }
 
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
+        MaterialTheme(
+            shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(16.dp))
         ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.sort_default)) },
-                onClick = { 
-                    onSortChange(SortType.NONE, SortOrder.ASC)
-                    expanded = false 
-                }
-            )
-            HorizontalDivider()
-            
-            // 账单日排序
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.sort_billing_day_asc)) },
-                trailingIcon = { 
-                    Icon(Icons.Default.KeyboardArrowUp, null, Modifier.size(16.dp)) 
-                },
-                onClick = { 
-                    onSortChange(SortType.BILLING_DAY, SortOrder.ASC)
-                    expanded = false 
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.sort_billing_day_desc)) },
-                trailingIcon = { 
-                    Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(16.dp)) 
-                },
-                onClick = { 
-                    onSortChange(SortType.BILLING_DAY, SortOrder.DESC)
-                    expanded = false 
-                }
-            )
-            
-            HorizontalDivider()
-            
-            // 还款日排序
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.sort_due_day_asc)) },
-                trailingIcon = { 
-                    Icon(Icons.Default.KeyboardArrowUp, null, Modifier.size(16.dp)) 
-                },
-                onClick = { 
-                    onSortChange(SortType.DUE_DAY, SortOrder.ASC)
-                    expanded = false 
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.sort_due_day_desc)) },
-                trailingIcon = { 
-                    Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(16.dp)) 
-                },
-                onClick = { 
-                    onSortChange(SortType.DUE_DAY, SortOrder.DESC)
-                    expanded = false 
-                }
-            )
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sort_default)) },
+                    onClick = { 
+                        onSortChange(SortType.NONE, SortOrder.ASC)
+                        expanded = false 
+                    }
+                )
+                HorizontalDivider()
+                
+                // 账单日排序
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sort_billing_day_asc)) },
+                    trailingIcon = { 
+                        Icon(painterResource(R.drawable.ic_arrow_up), null, Modifier.size(16.dp)) 
+                    },
+                    onClick = { 
+                        onSortChange(SortType.BILLING_DAY, SortOrder.ASC)
+                        expanded = false 
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sort_billing_day_desc)) },
+                    trailingIcon = { 
+                        Icon(painterResource(R.drawable.ic_arrow_down), null, Modifier.size(16.dp)) 
+                    },
+                    onClick = { 
+                        onSortChange(SortType.BILLING_DAY, SortOrder.DESC)
+                        expanded = false 
+                    }
+                )
+                
+                HorizontalDivider()
+                
+                // 还款日排序
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sort_due_day_asc)) },
+                    trailingIcon = { 
+                        Icon(painterResource(R.drawable.ic_arrow_up), null, Modifier.size(16.dp)) 
+                    },
+                    onClick = { 
+                        onSortChange(SortType.DUE_DAY, SortOrder.ASC)
+                        expanded = false 
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.sort_due_day_desc)) },
+                    trailingIcon = { 
+                        Icon(painterResource(R.drawable.ic_arrow_down), null, Modifier.size(16.dp)) 
+                    },
+                    onClick = { 
+                        onSortChange(SortType.DUE_DAY, SortOrder.DESC)
+                        expanded = false 
+                    }
+                )
+            }
         }
     }
 }
