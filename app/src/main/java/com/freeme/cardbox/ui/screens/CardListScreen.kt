@@ -163,67 +163,69 @@ fun CardListScreen(
                         ) {
                             uiState.cards.forEach { card ->
                                 val bank = uiState.banks[card.bankId]
-                                CardItem(
-                                    card = card,
-                                    bank = bank,
-                                    isEditMode = uiState.isEditMode,
-                                    isSelected = uiState.selectedIds.contains(card.id),
-                                    isRevealed = revealedCardId == card.id,
-                                    onReveal = { 
-                                        revealedCardId = card.id 
-                                        activeMenuCardId = null
-                                    },
-                                    onCollapse = { 
-                                        if (revealedCardId == card.id) revealedCardId = null 
-                                    },
-                                    onCardClick = { 
-                                        if (revealedCardId != null || activeMenuCardId != null) {
+                                androidx.compose.runtime.key(card.id) {
+                                    CardItem(
+                                        card = card,
+                                        bank = bank,
+                                        isEditMode = uiState.isEditMode,
+                                        isSelected = uiState.selectedIds.contains(card.id),
+                                        isRevealed = revealedCardId == card.id,
+                                        onReveal = { 
+                                            revealedCardId = card.id 
+                                            activeMenuCardId = null
+                                        },
+                                        onCollapse = { 
+                                            if (revealedCardId == card.id) revealedCardId = null 
+                                        },
+                                        onCardClick = { 
+                                            if (revealedCardId != null || activeMenuCardId != null) {
+                                                revealedCardId = null
+                                                activeMenuCardId = null
+                                            } else {
+                                                onCardClick(card.id) 
+                                            }
+                                        },
+                                        onCardLongClick = { 
+                                            revealedCardId = null
+                                            activeMenuCardId = card.id
+                                        },
+                                        isMenuExpanded = activeMenuCardId == card.id,
+                                        onMenuDismiss = { activeMenuCardId = null },
+                                        onMultiSelectClick = {
+                                            activeMenuCardId = null
+                                            viewModel.toggleEditMode(true)
+                                            viewModel.toggleSelection(card.id)
+                                        },
+                                        onCopyClick = {
+                                            activeMenuCardId = null
+                                            val clipboard = androidx.core.content.ContextCompat.getSystemService(
+                                                context, 
+                                                android.content.ClipboardManager::class.java
+                                            )
+                                            val clip = android.content.ClipData.newPlainText(
+                                                context.getString(R.string.label_card_info),
+                                                "${bank?.name ?: ""} | ${card.holderName} | ${card.cardNumber}"
+                                            )
+                                            clipboard?.setPrimaryClip(clip)
+                                            android.widget.Toast.makeText(
+                                                 context,
+                                                 context.getString(R.string.format_copied_card, "${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}"),
+                                                 android.widget.Toast.LENGTH_SHORT
+                                            ).show()
+                                        },
+                                        onEditClick = {
+                                            activeMenuCardId = null
+                                            onEditCardClick(card.id)
+                                        },
+                                        onSelectionChange = { viewModel.toggleSelection(card.id) },
+                                        onDeleteClick = {
+                                            cardToDelete = it
+                                            showDeleteDialog = true
                                             revealedCardId = null
                                             activeMenuCardId = null
-                                        } else {
-                                            onCardClick(card.id) 
                                         }
-                                    },
-                                    onCardLongClick = { 
-                                        revealedCardId = null
-                                        activeMenuCardId = card.id
-                                    },
-                                    isMenuExpanded = activeMenuCardId == card.id,
-                                    onMenuDismiss = { activeMenuCardId = null },
-                                    onMultiSelectClick = {
-                                        activeMenuCardId = null
-                                        viewModel.toggleEditMode(true)
-                                        viewModel.toggleSelection(card.id)
-                                    },
-                                    onCopyClick = {
-                                        activeMenuCardId = null
-                                        val clipboard = androidx.core.content.ContextCompat.getSystemService(
-                                            context, 
-                                            android.content.ClipboardManager::class.java
-                                        )
-                                        val clip = android.content.ClipData.newPlainText(
-                                            context.getString(R.string.label_card_info),
-                                            "${bank?.name ?: ""} | ${card.holderName} | ${card.cardNumber}"
-                                        )
-                                        clipboard?.setPrimaryClip(clip)
-                                        android.widget.Toast.makeText(
-                                             context,
-                                             context.getString(R.string.format_copied_card, "${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}"),
-                                             android.widget.Toast.LENGTH_SHORT
-                                        ).show()
-                                    },
-                                    onEditClick = {
-                                        activeMenuCardId = null
-                                        onEditCardClick(card.id)
-                                    },
-                                    onSelectionChange = { viewModel.toggleSelection(card.id) },
-                                    onDeleteClick = {
-                                        cardToDelete = it
-                                        showDeleteDialog = true
-                                        revealedCardId = null
-                                        activeMenuCardId = null
-                                    }
-                                )
+                                    )
+                                }
                             }
                         }
                     }

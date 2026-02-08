@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.snapTo
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -42,6 +46,10 @@ fun SwipeableItem(
     val density = LocalDensity.current
     val actionWidthPx = with(density) { actionWidth.toPx() }
     
+    // Remember updated callbacks to avoid stale closures
+    val currentOnReveal by rememberUpdatedState(onReveal)
+    val currentOnCollapse by rememberUpdatedState(onCollapse)
+    
     val anchors = DraggableAnchors {
         SwipeState.COLLAPSED at 0f
         SwipeState.REVEALED at -actionWidthPx
@@ -64,11 +72,7 @@ fun SwipeableItem(
     androidx.compose.runtime.LaunchedEffect(isRevealed) {
         val target = if (isRevealed) SwipeState.REVEALED else SwipeState.COLLAPSED
         if (state.currentValue != target) {
-            val targetOffset = anchors.positionOf(target)
-            if (!targetOffset.isNaN()) {
-                val currentOffset = try { state.requireOffset() } catch (e: Exception) { 0f }
-                state.dispatchRawDelta(targetOffset - currentOffset)
-            }
+             state.animateTo(target)
         }
     }
     
@@ -76,8 +80,8 @@ fun SwipeableItem(
     androidx.compose.runtime.LaunchedEffect(state) {
         androidx.compose.runtime.snapshotFlow { state.currentValue }
             .collect { value ->
-                if (value == SwipeState.REVEALED) onReveal()
-                else onCollapse()
+                if (value == SwipeState.REVEALED) currentOnReveal()
+                else currentOnCollapse()
             }
     }
     
