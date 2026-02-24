@@ -75,9 +75,6 @@ dependencies {
     // Animation
     implementation(libs.androidx.dynamicanimation)
     
-    // Animation
-    implementation(libs.androidx.dynamicanimation)
-    
     // Stripe CardScan
     implementation("com.stripe:stripecardscan:21.29.2")
     implementation("com.stripe:stripe-android:21.29.2")
