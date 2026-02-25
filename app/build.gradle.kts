@@ -28,7 +28,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -40,7 +41,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
-        viewBinding = true
         compose = true
         buildConfig = true
     }
@@ -51,11 +51,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
-    implementation(libs.androidx.constraintlayout)
-    
-    // Navigation
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
     
     // Room
     implementation(libs.androidx.room.runtime)
@@ -77,8 +72,8 @@ dependencies {
     implementation(libs.androidx.dynamicanimation)
     
     // Stripe CardScan
-    implementation("com.stripe:stripecardscan:21.29.2")
-    implementation("com.stripe:stripe-android:21.29.2")
+    implementation(libs.stripe.cardscan)
+    implementation(libs.stripe.android)
     
     // Compose
     implementation(platform(libs.androidx.compose.bom))

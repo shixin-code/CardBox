@@ -5,17 +5,29 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# ==================== 通用规则 ====================
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# 保留行号信息，便于崩溃日志定位
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# ==================== Room ====================
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class *
+-dontwarn androidx.room.paging.**
+
+# ==================== Stripe ====================
+-keep class com.stripe.** { *; }
+-dontwarn com.stripe.**
+
+# ==================== Compose ====================
+-dontwarn androidx.compose.**
+
+# ==================== Kotlin Serialization / Coroutines ====================
+-dontwarn kotlinx.coroutines.**
+-dontwarn kotlin.**
+
+# ==================== Data Model ====================
+# 保留数据实体类（Room 和 JSON 序列化需要）
+-keep class com.freeme.cardbox.data.model.** { *; }
+-keep class com.freeme.cardbox.data.dao.** { *; }

@@ -22,12 +22,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CardBox">
 
-        <!-- 认证页面 -->
-        <activity
-            android:name=".ui.auth.AuthActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CardBox"/>
-
         <!-- 主页面 -->
         <activity
             android:name=".MainActivity"
