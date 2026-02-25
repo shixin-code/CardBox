@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -74,6 +75,11 @@ dependencies {
     // Stripe CardScan
     implementation(libs.stripe.cardscan)
     implementation(libs.stripe.android)
+    
+    // Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
     
     // Compose
     implementation(platform(libs.androidx.compose.bom))

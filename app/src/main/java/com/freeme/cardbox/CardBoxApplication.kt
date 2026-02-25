@@ -2,7 +2,9 @@ package com.freeme.cardbox
 
 import android.app.Application
 import com.stripe.android.PaymentConfiguration
+import dagger.hilt.android.HiltAndroidApp
 
+@HiltAndroidApp
 class CardBoxApplication : Application() {
     override fun onCreate() {
         super.onCreate()

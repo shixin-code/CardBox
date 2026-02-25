@@ -1,7 +1,7 @@
 package com.freeme.cardbox.ui.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.freeme.cardbox.data.model.Bank
 import com.freeme.cardbox.data.model.Card
@@ -9,6 +9,8 @@ import com.freeme.cardbox.data.model.CardBrand
 import com.freeme.cardbox.data.model.CardType
 import com.freeme.cardbox.data.repository.BankRepository
 import com.freeme.cardbox.data.repository.CardRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,12 +47,26 @@ data class AddCardUiState(
         val allAvailableTags: List<String> = emptyList()
 )
 
-class AddCardViewModel(
+@HiltViewModel
+class AddCardViewModel
+@Inject
+constructor(
         private val cardRepository: CardRepository,
         private val bankRepository: BankRepository,
-        private val initialCardId: Long?,
-        private val initialCardType: CardType
+        savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+    private val initialCardId: Long? =
+            savedStateHandle.get<Long>("cardId")?.let { if (it == 0L) null else it }
+    private val initialCardType: CardType =
+            savedStateHandle.get<String>("cardType")?.let {
+                try {
+                    CardType.valueOf(it)
+                } catch (e: Exception) {
+                    CardType.CREDIT
+                }
+            }
+                    ?: CardType.CREDIT
 
     private val _uiState =
             MutableStateFlow(AddCardUiState(cardId = initialCardId, cardType = initialCardType))
@@ -297,20 +313,5 @@ class AddCardViewModel(
                 _uiState.value = _uiState.value.copy(holderName = name)
             }
         }
-    }
-}
-
-class AddCardViewModelFactory(
-        private val cardRepository: CardRepository,
-        private val bankRepository: BankRepository,
-        private val cardId: Long?,
-        private val cardType: CardType
-) : ViewModelProvider.NewInstanceFactory() {
-    @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(AddCardViewModel::class.java)) {
-            return AddCardViewModel(cardRepository, bankRepository, cardId, cardType) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
