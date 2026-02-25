@@ -9,6 +9,7 @@ import com.freeme.cardbox.data.repository.BankRepository
 import com.freeme.cardbox.data.repository.CardRepository
 import com.freeme.cardbox.ui.components.SortOrder
 import com.freeme.cardbox.ui.components.SortType
+import com.freeme.cardbox.util.AppConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,8 +53,8 @@ constructor(
     private val _filterCardType = MutableStateFlow<CardType?>(null)
     private val _filterBankId = MutableStateFlow<Long?>(null)
     private val _filterTag = MutableStateFlow<String?>(null)
-    private val _sortType = MutableStateFlow(SortType.NONE)
-    private val _sortOrder = MutableStateFlow(SortOrder.ASC)
+    private val _sortType = MutableStateFlow(AppConfig.getSavedSortType())
+    private val _sortOrder = MutableStateFlow(AppConfig.getSavedSortOrder())
 
     private val _allCards = cardRepository.getAllCards()
     private val _allBanks = bankRepository.getAllBanks()
@@ -210,6 +211,7 @@ constructor(
     fun setSort(type: SortType, order: SortOrder) {
         _sortType.value = type
         _sortOrder.value = order
+        AppConfig.saveSortPreference(type, order)
     }
 
     fun clearFilters() {
@@ -218,6 +220,7 @@ constructor(
         _filterTag.value = null
         _sortType.value = SortType.NONE
         _sortOrder.value = SortOrder.ASC
+        AppConfig.saveSortPreference(SortType.NONE, SortOrder.ASC)
     }
 
     fun resetFilters() {
