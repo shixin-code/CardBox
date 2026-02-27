@@ -14,16 +14,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object RepositoryModule {
+    @Provides
+    @Singleton
+    fun provideCardRepository(cardDao: CardDao): CardRepository = CardRepository(cardDao)
 
     @Provides
     @Singleton
-    fun provideCardRepository(cardDao: CardDao): CardRepository {
-        return CardRepository(cardDao)
-    }
-
-    @Provides
-    @Singleton
-    fun provideBankRepository(bankDao: BankDao): BankRepository {
-        return BankRepository(bankDao)
-    }
+    fun provideBankRepository(bankDao: BankDao): BankRepository = BankRepository(bankDao)
 }

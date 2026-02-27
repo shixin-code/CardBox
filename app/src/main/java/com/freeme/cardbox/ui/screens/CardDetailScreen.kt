@@ -65,17 +65,17 @@ fun CardDetailScreen(
     viewModel: CardDetailViewModel,
     onBackClick: () -> Unit,
     onEditClick: (Long) -> Unit,
-    onScanClick: (Long) -> Unit // Click on card preview
+    onScanClick: (Long) -> Unit, // Click on card preview
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    
+
     CardDetailContent(
         card = uiState.card,
         bank = uiState.bank,
         isLoading = uiState.isLoading,
         onBackClick = onBackClick,
         onEditClick = { uiState.card?.let { onEditClick(it.id) } },
-        onScanClick = { uiState.card?.let { onScanClick(it.id) } }
+        onScanClick = { uiState.card?.let { onScanClick(it.id) } },
     )
 }
 
@@ -87,23 +87,23 @@ fun CardDetailContent(
     isLoading: Boolean,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
-    onScanClick: () -> Unit
+    onScanClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = if (card?.cardType == CardType.CREDIT) stringResource(R.string.title_credit_card_detail) else stringResource(R.string.title_debit_card_detail)
+                        text = if (card?.cardType == CardType.CREDIT) stringResource(R.string.title_credit_card_detail) else stringResource(R.string.title_debit_card_detail),
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
+                            contentDescription = stringResource(R.string.cd_back),
                         )
                     }
                 },
@@ -111,167 +111,176 @@ fun CardDetailContent(
                     IconButton(onClick = onEditClick) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_edit), // Or native icon
-                            contentDescription = stringResource(R.string.edit)
+                            contentDescription = stringResource(R.string.edit),
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent, // Match original transparent AppBar
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent, // Match original transparent AppBar
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    ),
             )
-        }
+        },
     ) { paddingValues ->
         if (card != null) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
             ) {
                 Box(modifier = Modifier) {
                     CreditCardPreview(
                         card = card,
-                        bank = bank
+                        bank = bank,
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 // Basic Info Card
                 InfoCard {
                     DetailRow(
                         label = stringResource(R.string.label_card_name),
-                        value = card.name
+                        value = card.name,
                     )
                     Divider()
-                    
+
                     val bankName = bank?.name ?: stringResource(R.string.val_not_set)
-                    val bankIconResId = remember(bank) {
-                        if (bank?.iconResName != null) {
-                            context.resources.getIdentifier(
-                                bank.iconResName,
-                                "drawable",
-                                context.packageName
-                            ).takeIf { it != 0 } ?: R.drawable.ic_bank_default
-                        } else {
-                            R.drawable.ic_bank_default
+                    val bankIconResId =
+                        remember(bank) {
+                            if (bank?.iconResName != null) {
+                                context.resources
+                                    .getIdentifier(
+                                        bank.iconResName,
+                                        "drawable",
+                                        context.packageName,
+                                    ).takeIf { it != 0 } ?: R.drawable.ic_bank_default
+                            } else {
+                                R.drawable.ic_bank_default
+                            }
                         }
-                    }
-                    
+
                     IconDetailRow(
                         label = stringResource(R.string.label_bank),
                         value = bankName,
-                        iconResId = bankIconResId
+                        iconResId = bankIconResId,
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(12.dp))
-                
+
                 // Sensitive Info Card
                 InfoCard {
                     SectionHeader(title = stringResource(R.string.header_sensitive_info))
-                    
+
                     CopyableDetailRow(
                         label = stringResource(R.string.label_card_number),
                         value = card.cardNumber.chunked(4).joinToString(" "),
-                        onCopyClick = { copyToClipboard(context, context.getString(R.string.label_card_number), card.cardNumber) }
+                        onCopyClick = { copyToClipboard(context, context.getString(R.string.label_card_number), card.cardNumber) },
                     )
-                    
+
                     Divider()
-                    
+
                     Row {
                         DetailRow(
                             label = stringResource(R.string.label_expiry_date),
                             value = card.expiryDate,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         )
-                        
+
                         var isCvvVisible by remember { mutableStateOf(false) }
                         ToggleDetailRow(
                             label = stringResource(R.string.label_cvv),
                             value = card.cvv,
                             isVisible = isCvvVisible,
                             onToggleClick = { isCvvVisible = !isCvvVisible },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                    
+
                     Divider()
-                    
+
                     CopyableDetailRow(
                         label = stringResource(R.string.label_holder_name),
                         value = card.holderName,
-                        onCopyClick = { copyToClipboard(context, context.getString(R.string.label_holder_name), card.holderName) }
+                        onCopyClick = { copyToClipboard(context, context.getString(R.string.label_holder_name), card.holderName) },
                     )
                 }
-                
+
                 // Billing Settings (Credit Card Only)
                 if (card.cardType == CardType.CREDIT) {
                     Spacer(modifier = Modifier.height(12.dp))
                     InfoCard {
                         SectionHeader(stringResource(R.string.label_billing_settings))
-                        
+
                         DetailRow(
                             label = stringResource(R.string.label_credit_limit),
-                            value = card.creditLimit?.let { "¥${String.format("%,.2f", it)}" } ?: stringResource(R.string.val_not_set)
+                            value = card.creditLimit?.let { "¥${String.format("%,.2f", it)}" } ?: stringResource(R.string.val_not_set),
                         )
-                        
+
                         Divider()
-                        
+
                         Row {
                             DetailRow(
                                 label = stringResource(R.string.label_billing_day),
                                 value = card.billingDay?.toString() ?: stringResource(R.string.val_not_set),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                             DetailRow(
                                 label = stringResource(R.string.label_due_day),
                                 value = card.dueDay?.toString() ?: stringResource(R.string.val_not_set),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
                 }
-                
+
                 // Tags
                 if (card.tags.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
                     InfoCard {
                         SectionHeader(stringResource(R.string.label_tags))
                         Row(modifier = Modifier.padding(top = 8.dp)) {
-                             // Simple flow row or just logical row (tags usually wrapped)
-                             // For simplicity just listing them or first few?
-                             // Material3 FlowRow is experimental.
-                             // Let's us Row with horizontal scroll if specific or FlowRow
-                             // Since we don't have FlowRow readily available without upgrade to latest Compose Foundation (it's strict there),
-                             // let's assume vertical list or simple horizontal scroll row for now.
-                             // Wait, ChipGroup wraps.
-                             // We'll use a simple Composable wrapper for FlowRow if needed, but for now let's just show them.
-                             // Actually, let's just use Text joinToString for simplicity if we don't want to import FlowLayout
-                             // Or use a custom simple FlowRow implementation.
-                             
-                             // Let's implement a very simple horizontal scroll row for now.
-                             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-                                 items(card.tags.size) { index ->
-                                     SuggestionChip(
-                                         onClick = {},
-                                         label = { Text(card.tags[index]) },
-                                         border = null,
-                                         colors = androidx.compose.material3.SuggestionChipDefaults.suggestionChipColors(
-                                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                             labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                         )
-                                     )
-                                 }
-                             }
+                            // Simple flow row or just logical row (tags usually wrapped)
+                            // For simplicity just listing them or first few?
+                            // Material3 FlowRow is experimental.
+                            // Let's us Row with horizontal scroll if specific or FlowRow
+                            // Since we don't have FlowRow readily available without upgrade to latest Compose Foundation (it's strict there),
+                            // let's assume vertical list or simple horizontal scroll row for now.
+                            // Wait, ChipGroup wraps.
+                            // We'll use a simple Composable wrapper for FlowRow if needed, but for now let's just show them.
+                            // Actually, let's just use Text joinToString for simplicity if we don't want to import FlowLayout
+                            // Or use a custom simple FlowRow implementation.
+
+                            // Let's implement a very simple horizontal scroll row for now.
+                            androidx.compose.foundation.lazy.LazyRow(
+                                horizontalArrangement =
+                                    androidx.compose.foundation.layout.Arrangement
+                                        .spacedBy(8.dp),
+                            ) {
+                                items(card.tags.size) { index ->
+                                    SuggestionChip(
+                                        onClick = {},
+                                        label = { Text(card.tags[index]) },
+                                        border = null,
+                                        colors =
+                                            androidx.compose.material3.SuggestionChipDefaults.suggestionChipColors(
+                                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            ),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-                
+
                 Spacer(modifier = Modifier.height(24.dp))
             }
         } else if (!isLoading) {
@@ -287,9 +296,11 @@ fun CardDetailContent(
 fun InfoCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        shape =
+            androidx.compose.foundation.shape
+                .RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             content()
@@ -304,7 +315,7 @@ fun SectionHeader(title: String) {
         style = MaterialTheme.typography.labelMedium,
         color = Primary,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 }
 
@@ -312,11 +323,15 @@ fun SectionHeader(title: String) {
 fun Divider() {
     HorizontalDivider(
         modifier = Modifier.padding(vertical = 4.dp),
-        color = DividerDark
+        color = DividerDark,
     )
 }
 
-private fun copyToClipboard(context: Context, label: String, value: String) {
+private fun copyToClipboard(
+    context: Context,
+    label: String,
+    value: String,
+) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
     val clip = android.content.ClipData.newPlainText(label, value)
     clipboard.setPrimaryClip(clip)
@@ -328,25 +343,28 @@ private fun copyToClipboard(context: Context, label: String, value: String) {
 fun CardDetailScreenPreview() {
     CardBoxTheme {
         CardDetailContent(
-            card = Card(
-                name = "Chase Sapphire",
-                cardNumber = "1234567812344242", 
-                cardType = CardType.CREDIT,
-                cardBrand = CardBrand.VISA,
-                bankId = 1,
-                holderName = "John Doe",
-                expiryDate = "12/25",
-                cvv = "123",
-                creditLimit = 50000.0,
-                billingDay = 1,
-                dueDay = 20,
-                tags = listOf("Main", "Travel")
-            ),
-            bank = com.freeme.cardbox.data.model.Bank(name="招商银行", code="CMB"),
+            card =
+                Card(
+                    name = "Chase Sapphire",
+                    cardNumber = "1234567812344242",
+                    cardType = CardType.CREDIT,
+                    cardBrand = CardBrand.VISA,
+                    bankId = 1,
+                    holderName = "John Doe",
+                    expiryDate = "12/25",
+                    cvv = "123",
+                    creditLimit = 50000.0,
+                    billingDay = 1,
+                    dueDay = 20,
+                    tags = listOf("Main", "Travel"),
+                ),
+            bank =
+                com.freeme.cardbox.data.model
+                    .Bank(name = "招商银行", code = "CMB"),
             isLoading = false,
             onBackClick = {},
             onEditClick = {},
-            onScanClick = {}
+            onScanClick = {},
         )
     }
 }

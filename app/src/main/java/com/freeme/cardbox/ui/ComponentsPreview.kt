@@ -31,27 +31,29 @@ fun AllComponentsPreview() {
     CardBoxTheme {
         Surface {
             Column(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
+                modifier =
+                    Modifier
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState()),
             ) {
                 Text("Card Item:")
-                val sampleCard = Card(
-                    name = "Test Card",
-                    cardNumber = "1234567812344242",
-                    cardType = CardType.CREDIT,
-                    cardBrand = CardBrand.VISA,
-                    bankId = null,
-                    holderName = "User",
-                    expiryDate = "12/99",
-                    cvv = "123"
-                )
+                val sampleCard =
+                    Card(
+                        name = "Test Card",
+                        cardNumber = "1234567812344242",
+                        cardType = CardType.CREDIT,
+                        cardBrand = CardBrand.VISA,
+                        bankId = null,
+                        holderName = "User",
+                        expiryDate = "12/99",
+                        cvv = "123",
+                    )
                 CardItem(card = sampleCard, onCardClick = {}, onCardLongClick = {}, onSelectionChange = {})
-                
+
                 Text("Bank Item:")
                 val sampleBank = Bank(name = "Test Bank", code = "TEST", iconResName = null)
                 BankItem(bank = sampleBank, onBankClick = {})
-                
+
                 Text("Detail Rows:")
                 DetailRow("Label", "Value")
             }

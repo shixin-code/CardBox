@@ -35,8 +35,11 @@ object Routes {
     const val Settings = "settings"
 
     fun detail(cardId: Long) = "detail/$cardId"
+
     fun addCard(cardType: CardType) = "add_edit?cardType=${cardType.name}"
+
     fun editCard(cardId: Long) = "add_edit?cardId=$cardId"
+
     fun lock(autoShowBiometric: Boolean = true) = "lock?autoShowBiometric=$autoShowBiometric"
 }
 
@@ -67,29 +70,28 @@ fun CardBoxApp() {
     }
 
     NavHost(navController = navController, startDestination = startDestination) {
-
         // Lock Screen
         composable(
-                route = Routes.Lock,
-                arguments =
-                        listOf(
-                                navArgument("autoShowBiometric") {
-                                    type = NavType.BoolType
-                                    defaultValue = true
-                                }
-                        )
+            route = Routes.Lock,
+            arguments =
+                listOf(
+                    navArgument("autoShowBiometric") {
+                        type = NavType.BoolType
+                        defaultValue = true
+                    },
+                ),
         ) { backStackEntry ->
             val autoShowBiometric =
-                    backStackEntry.arguments?.getBoolean("autoShowBiometric") ?: true
+                backStackEntry.arguments?.getBoolean("autoShowBiometric") ?: true
             LockScreen(
-                    autoShowBiometric = autoShowBiometric,
-                    onUnlocked = {
-                        AppConfig.setAuthenticated(true)
-                        AppConfig.isShowingLockScreen = false
-                        navController.navigate(Routes.Home) {
-                            popUpTo(Routes.Lock) { inclusive = true }
-                        }
+                autoShowBiometric = autoShowBiometric,
+                onUnlocked = {
+                    AppConfig.setAuthenticated(true)
+                    AppConfig.isShowingLockScreen = false
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Lock) { inclusive = true }
                     }
+                },
             )
         }
 
@@ -98,62 +100,62 @@ fun CardBoxApp() {
             val viewModel: CardListViewModel = hiltViewModel()
 
             CardListScreen(
-                    viewModel = viewModel,
-                    onCardClick = { cardId -> navController.navigate(Routes.detail(cardId)) },
-                    onAddCardClick = { cardType ->
-                        navController.navigate(Routes.addCard(cardType))
-                    },
-                    onEditCardClick = { cardId -> navController.navigate(Routes.editCard(cardId)) },
-                    onSettingsClick = { navController.navigate(Routes.Settings) },
-                    onLockClick = {
-                        AppConfig.setAuthenticated(false)
-                        navController.navigate(Routes.lock(false)) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                        (context as? Activity)?.moveTaskToBack(true)
+                viewModel = viewModel,
+                onCardClick = { cardId -> navController.navigate(Routes.detail(cardId)) },
+                onAddCardClick = { cardType ->
+                    navController.navigate(Routes.addCard(cardType))
+                },
+                onEditCardClick = { cardId -> navController.navigate(Routes.editCard(cardId)) },
+                onSettingsClick = { navController.navigate(Routes.Settings) },
+                onLockClick = {
+                    AppConfig.setAuthenticated(false)
+                    navController.navigate(Routes.lock(false)) {
+                        popUpTo(0) { inclusive = true }
                     }
+                    (context as? Activity)?.moveTaskToBack(true)
+                },
             )
         }
 
         // Detail Screen
         composable(
-                route = Routes.Detail,
-                arguments = listOf(navArgument("cardId") { type = NavType.LongType })
+            route = Routes.Detail,
+            arguments = listOf(navArgument("cardId") { type = NavType.LongType }),
         ) {
             val viewModel: CardDetailViewModel = hiltViewModel()
 
             CardDetailScreen(
-                    viewModel = viewModel,
-                    onBackClick = { navController.navigateUp() },
-                    onEditClick = { id -> navController.navigate(Routes.editCard(id)) },
-                    onScanClick = {}
+                viewModel = viewModel,
+                onBackClick = { navController.navigateUp() },
+                onEditClick = { id -> navController.navigate(Routes.editCard(id)) },
+                onScanClick = {},
             )
         }
 
         // Add/Edit Screen
         composable(
-                route = Routes.AddEdit,
-                arguments =
-                        listOf(
-                                navArgument("cardId") {
-                                    type = NavType.LongType
-                                    defaultValue = 0L
-                                },
-                                navArgument("cardType") {
-                                    type = NavType.StringType
-                                    nullable = true
-                                    defaultValue = null
-                                }
-                        )
+            route = Routes.AddEdit,
+            arguments =
+                listOf(
+                    navArgument("cardId") {
+                        type = NavType.LongType
+                        defaultValue = 0L
+                    },
+                    navArgument("cardType") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                ),
         ) {
             val viewModel: AddCardViewModel = hiltViewModel()
 
             AddCardScreen(
-                    viewModel = viewModel,
-                    onBackClick = { navController.navigateUp() },
-                    onSaveSuccess = { navController.navigateUp() },
-                    onDeleteSuccess = { navController.navigateUp() },
-                    onScanClick = {}
+                viewModel = viewModel,
+                onBackClick = { navController.navigateUp() },
+                onSaveSuccess = { navController.navigateUp() },
+                onDeleteSuccess = { navController.navigateUp() },
+                onScanClick = {},
             )
         }
 

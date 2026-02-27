@@ -49,41 +49,41 @@ import com.freeme.cardbox.ui.theme.TextHint
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddCardTypeSheet(
-        onDismissRequest: () -> Unit,
-        onCreditCardClick: () -> Unit,
-        onDebitCardClick: () -> Unit,
-        sheetState: SheetState = rememberModalBottomSheetState()
+    onDismissRequest: () -> Unit,
+    onCreditCardClick: () -> Unit,
+    onDebitCardClick: () -> Unit,
+    sheetState: SheetState = rememberModalBottomSheetState(),
 ) {
     ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            sheetState = sheetState,
-            dragHandle = null // Custom drag handle or none
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        dragHandle = null, // Custom drag handle or none
     ) {
         Column(modifier = Modifier.padding(24.dp).fillMaxWidth()) {
             Text(
-                    text = stringResource(R.string.dialog_title_select_card_type),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 24.dp)
+                text = stringResource(R.string.dialog_title_select_card_type),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 24.dp),
             )
 
             CardTypeOption(
-                    title = stringResource(R.string.card_type_credit),
-                    subtitle = stringResource(R.string.desc_card_type_credit),
-                    iconResId = R.drawable.ic_credit_card, // Assuming same icon
-                    iconBgColor = CardCreditBgStart, // Blue
-                    onClick = onCreditCardClick
+                title = stringResource(R.string.card_type_credit),
+                subtitle = stringResource(R.string.desc_card_type_credit),
+                iconResId = R.drawable.ic_credit_card, // Assuming same icon
+                iconBgColor = CardCreditBgStart, // Blue
+                onClick = onCreditCardClick,
             )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = DividerDark)
 
             CardTypeOption(
-                    title = stringResource(R.string.card_type_debit),
-                    subtitle = stringResource(R.string.desc_card_type_debit),
-                    iconResId = R.drawable.ic_credit_card, // Reusing icon
-                    iconBgColor = CardDebitBgStart, // Green
-                    onClick = onDebitCardClick
+                title = stringResource(R.string.card_type_debit),
+                subtitle = stringResource(R.string.desc_card_type_debit),
+                iconResId = R.drawable.ic_credit_card, // Reusing icon
+                iconBgColor = CardDebitBgStart, // Green
+                onClick = onDebitCardClick,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -93,25 +93,25 @@ fun AddCardTypeSheet(
 
 @Composable
 private fun CardTypeOption(
-        title: String,
-        subtitle: String,
-        iconResId: Int,
-        iconBgColor: Color,
-        onClick: () -> Unit
+    title: String,
+    subtitle: String,
+    iconResId: Int,
+    iconBgColor: Color,
+    onClick: () -> Unit,
 ) {
     Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-                modifier = Modifier.size(48.dp).background(iconBgColor, CircleShape),
-                contentAlignment = Alignment.Center
+            modifier = Modifier.size(48.dp).background(iconBgColor, CircleShape),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
-                    painter = painterResource(id = iconResId),
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
+                painter = painterResource(id = iconResId),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(24.dp),
             )
         }
 
@@ -119,18 +119,18 @@ private fun CardTypeOption(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                    text = title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                text = title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(text = subtitle, fontSize = 14.sp, color = TextHint)
         }
 
         Icon(
-                painter = painterResource(id = R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = TextHint
+            painter = painterResource(id = R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = TextHint,
         )
     }
 }
@@ -138,82 +138,85 @@ private fun CardTypeOption(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BankSelectorSheet(
-        banks: List<Bank>,
-        onDismissRequest: () -> Unit,
-        onBankSelected: (Bank) -> Unit,
-        onAddBankClick: () -> Unit,
-        onManageBankClick: () -> Unit,
-        sheetState: SheetState = rememberModalBottomSheetState()
+    banks: List<Bank>,
+    onDismissRequest: () -> Unit,
+    onBankSelected: (Bank) -> Unit,
+    onAddBankClick: () -> Unit,
+    onManageBankClick: () -> Unit,
+    sheetState: SheetState = rememberModalBottomSheetState(),
 ) {
     ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
         BankSelectorContent(
-                banks = banks,
-                onBankSelected = onBankSelected,
-                onAddBankClick = onAddBankClick,
-                onManageBankClick = onManageBankClick
+            banks = banks,
+            onBankSelected = onBankSelected,
+            onAddBankClick = onAddBankClick,
+            onManageBankClick = onManageBankClick,
         )
     }
 }
 
 @Composable
 fun BankSelectorContent(
-        banks: List<Bank>,
-        onBankSelected: (Bank) -> Unit,
-        onAddBankClick: () -> Unit,
-        onManageBankClick: () -> Unit
+    banks: List<Bank>,
+    onBankSelected: (Bank) -> Unit,
+    onAddBankClick: () -> Unit,
+    onManageBankClick: () -> Unit,
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
     val filteredBanks =
-            remember(banks, searchQuery) {
-                if (searchQuery.isEmpty()) banks
-                else banks.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        remember(banks, searchQuery) {
+            if (searchQuery.isEmpty()) {
+                banks
+            } else {
+                banks.filter { it.name.contains(searchQuery, ignoreCase = true) }
             }
+        }
 
     Column(modifier = Modifier.padding(16.dp).fillMaxWidth().height(500.dp)) {
         // Header
         Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 16.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(bottom = 16.dp),
         ) {
             Text(
-                    text = stringResource(R.string.dialog_title_select_bank),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
+                text = stringResource(R.string.dialog_title_select_bank),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
             )
 
             IconButton(onClick = onAddBankClick) {
                 Icon(
-                        painter = painterResource(id = R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.cd_add_bank),
-                        tint = MaterialTheme.colorScheme.primary
+                    painter = painterResource(id = R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.cd_add_bank),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
 
             IconButton(onClick = onManageBankClick) {
                 Icon(
-                        painter = painterResource(id = R.drawable.ic_edit),
-                        contentDescription = stringResource(R.string.cd_manage_banks),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    painter = painterResource(id = R.drawable.ic_edit),
+                    contentDescription = stringResource(R.string.cd_manage_banks),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
         // Search Bar
         OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                placeholder = { Text(stringResource(R.string.hint_search_bank)) },
-                leadingIcon = {
-                    Icon(
-                            painter = painterResource(id = R.drawable.ic_search),
-                            contentDescription = null
-                    )
-                },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            placeholder = { Text(stringResource(R.string.hint_search_bank)) },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_search),
+                    contentDescription = null,
+                )
+            },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
         )
 
         // List
@@ -228,17 +231,17 @@ fun BankSelectorContent(
 fun BankSelectorPreview() {
     CardBoxTheme {
         val sampleBanks =
-                listOf(
-                        Bank(1, "招商银行", "CMB", "ic_bank_cmb"),
-                        Bank(2, "中国工商银行", "ICBC", "ic_bank_icbc"),
-                        Bank(3, "建设银行", "CCB", "ic_bank_ccb"),
-                        Bank(4, "农业银行", "ABC", "ic_bank_abc")
-                )
+            listOf(
+                Bank(1, "招商银行", "CMB", "ic_bank_cmb"),
+                Bank(2, "中国工商银行", "ICBC", "ic_bank_icbc"),
+                Bank(3, "建设银行", "CCB", "ic_bank_ccb"),
+                Bank(4, "农业银行", "ABC", "ic_bank_abc"),
+            )
         BankSelectorContent(
-                banks = sampleBanks,
-                onBankSelected = {},
-                onAddBankClick = {},
-                onManageBankClick = {}
+            banks = sampleBanks,
+            onBankSelected = {},
+            onAddBankClick = {},
+            onManageBankClick = {},
         )
     }
 }
@@ -247,13 +250,14 @@ fun BankSelectorPreview() {
 @Composable
 fun AddCardTypeSheetPreview() {
     CardBoxTheme {
-        Column { // Just content preview
+        Column {
+            // Just content preview
             CardTypeOption(
-                    title = "Credit Card",
-                    subtitle = "Desc",
-                    iconResId = R.drawable.ic_credit_card,
-                    iconBgColor = Color.Blue,
-                    onClick = {}
+                title = "Credit Card",
+                subtitle = "Desc",
+                iconResId = R.drawable.ic_credit_card,
+                iconBgColor = Color.Blue,
+                onClick = {},
             )
         }
     }

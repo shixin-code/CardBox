@@ -55,12 +55,12 @@ import com.freeme.cardbox.ui.viewmodel.CardListViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CardListScreen(
-        viewModel: CardListViewModel,
-        onCardClick: (Long) -> Unit,
-        onAddCardClick: (CardType) -> Unit,
-        onEditCardClick: (Long) -> Unit,
-        onSettingsClick: () -> Unit,
-        onLockClick: () -> Unit
+    viewModel: CardListViewModel,
+    onCardClick: (Long) -> Unit,
+    onAddCardClick: (CardType) -> Unit,
+    onEditCardClick: (Long) -> Unit,
+    onSettingsClick: () -> Unit,
+    onLockClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -75,160 +75,160 @@ fun CardListScreen(
     var activeMenuCardId by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
-            topBar = {
-                if (uiState.isEditMode) {
-                    SelectionTopBar(
-                            selectedCount = uiState.selectedIds.size,
-                            isAllSelected =
-                                    uiState.selectedIds.size == uiState.cards.size &&
-                                            uiState.cards.isNotEmpty(),
-                            onCloseSelection = {
-                                viewModel.toggleEditMode(false)
-                                revealedCardId = null
-                            },
-                            onSelectAll = {
-                                viewModel.selectAll(uiState.selectedIds.size != uiState.cards.size)
-                            },
-                            onDeleteClick = { showDeleteDialog = true }
+        topBar = {
+            if (uiState.isEditMode) {
+                SelectionTopBar(
+                    selectedCount = uiState.selectedIds.size,
+                    isAllSelected =
+                        uiState.selectedIds.size == uiState.cards.size &&
+                            uiState.cards.isNotEmpty(),
+                    onCloseSelection = {
+                        viewModel.toggleEditMode(false)
+                        revealedCardId = null
+                    },
+                    onSelectAll = {
+                        viewModel.selectAll(uiState.selectedIds.size != uiState.cards.size)
+                    },
+                    onDeleteClick = { showDeleteDialog = true },
+                )
+            } else {
+                SimpleTopBar(
+                    title = stringResource(R.string.title_my_cards),
+                    onSettingsClick = onSettingsClick,
+                    onLockClick = onLockClick,
+                )
+            }
+        },
+        floatingActionButton = {
+            if (!uiState.isEditMode) {
+                FloatingActionButton(onClick = { showAddCardSheet = true }) {
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = stringResource(R.string.cd_add_card),
                     )
-                } else {
-                    SimpleTopBar(
-                            title = stringResource(R.string.title_my_cards),
-                            onSettingsClick = onSettingsClick,
-                            onLockClick = onLockClick
-                    )
-                }
-            },
-            floatingActionButton = {
-                if (!uiState.isEditMode) {
-                    FloatingActionButton(onClick = { showAddCardSheet = true }) {
-                        Icon(
-                                Icons.Default.Add,
-                                contentDescription = stringResource(R.string.cd_add_card)
-                        )
-                    }
                 }
             }
+        },
     ) { paddingValues ->
         Column(
-                modifier =
-                        Modifier.fillMaxSize().padding(paddingValues).clickable(
-                                        interactionSource =
-                                                remember {
-                                                    androidx.compose.foundation.interaction
-                                                            .MutableInteractionSource()
-                                                },
-                                        indication = null
-                                ) { if (revealedCardId != null) revealedCardId = null }
+            modifier =
+                Modifier.fillMaxSize().padding(paddingValues).clickable(
+                    interactionSource =
+                        remember {
+                            androidx.compose.foundation.interaction
+                                .MutableInteractionSource()
+                        },
+                    indication = null,
+                ) { if (revealedCardId != null) revealedCardId = null },
         ) {
             // 过滤排序栏 (非编辑模式时显示)
             if (!uiState.isEditMode) {
                 FilterSortBar(
-                        banks = uiState.banks.values.toList(),
-                        allTags = uiState.allTags,
-                        selectedCardType = uiState.filterCardType,
-                        selectedBankId = uiState.filterBankId,
-                        selectedTag = uiState.filterTag,
-                        sortType = uiState.sortType,
-                        sortOrder = uiState.sortOrder,
-                        onCardTypeChange = viewModel::setCardTypeFilter,
-                        onBankChange = viewModel::setBankFilter,
-                        onTagChange = viewModel::setTagFilter,
-                        onSortChange = viewModel::setSort,
-                        onResetClick = viewModel::resetFilters
+                    banks = uiState.banks.values.toList(),
+                    allTags = uiState.allTags,
+                    selectedCardType = uiState.filterCardType,
+                    selectedBankId = uiState.filterBankId,
+                    selectedTag = uiState.filterTag,
+                    sortType = uiState.sortType,
+                    sortOrder = uiState.sortOrder,
+                    onCardTypeChange = viewModel::setCardTypeFilter,
+                    onBankChange = viewModel::setBankFilter,
+                    onTagChange = viewModel::setTagFilter,
+                    onSortChange = viewModel::setSort,
+                    onResetClick = viewModel::resetFilters,
                 )
             }
 
             Box(modifier = Modifier.fillMaxSize().weight(1f)) {
                 if (uiState.cards.isEmpty()) {
                     EmptyState(
-                            modifier = Modifier.align(Alignment.Center),
-                            message = stringResource(R.string.empty_state_message)
+                        modifier = Modifier.align(Alignment.Center),
+                        message = stringResource(R.string.empty_state_message),
                     )
                 } else {
                     LazyColumn(
-                            modifier =
-                                    Modifier.fillMaxSize().padding(horizontal = 16.dp).pointerInput(
-                                                    Unit
-                                            ) {
-                                        detectTapGestures {
-                                            if (revealedCardId != null) revealedCardId = null
-                                        }
-                                    },
-                            contentPadding = PaddingValues(vertical = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier =
+                            Modifier.fillMaxSize().padding(horizontal = 16.dp).pointerInput(
+                                Unit,
+                            ) {
+                                detectTapGestures {
+                                    if (revealedCardId != null) revealedCardId = null
+                                }
+                            },
+                        contentPadding = PaddingValues(vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(items = uiState.cards, key = { it.id }) { card ->
                             val bank = uiState.banks[card.bankId]
                             CardItem(
-                                    card = card,
-                                    bank = bank,
-                                    isEditMode = uiState.isEditMode,
-                                    isSelected = uiState.selectedIds.contains(card.id),
-                                    isRevealed = revealedCardId == card.id,
-                                    onReveal = {
-                                        revealedCardId = card.id
-                                        activeMenuCardId = null
-                                    },
-                                    onCollapse = {
-                                        if (revealedCardId == card.id) revealedCardId = null
-                                    },
-                                    onCardClick = {
-                                        if (revealedCardId != null || activeMenuCardId != null) {
-                                            revealedCardId = null
-                                            activeMenuCardId = null
-                                        } else {
-                                            onCardClick(card.id)
-                                        }
-                                    },
-                                    onCardLongClick = {
-                                        revealedCardId = null
-                                        activeMenuCardId = card.id
-                                    },
-                                    isMenuExpanded = activeMenuCardId == card.id,
-                                    onMenuDismiss = { activeMenuCardId = null },
-                                    onMultiSelectClick = {
-                                        activeMenuCardId = null
-                                        viewModel.toggleEditMode(true)
-                                        viewModel.toggleSelection(card.id)
-                                    },
-                                    onCopyClick = {
-                                        activeMenuCardId = null
-                                        val clipboard =
-                                                androidx.core.content.ContextCompat
-                                                        .getSystemService(
-                                                                context,
-                                                                android.content
-                                                                                .ClipboardManager::class
-                                                                        .java
-                                                        )
-                                        val clip =
-                                                android.content.ClipData.newPlainText(
-                                                        context.getString(R.string.label_card_info),
-                                                        "${bank?.name ?: ""} | ${card.holderName} | ${card.cardNumber}"
-                                                )
-                                        clipboard?.setPrimaryClip(clip)
-                                        android.widget.Toast.makeText(
-                                                        context,
-                                                        context.getString(
-                                                                R.string.format_copied_card,
-                                                                "${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}"
-                                                        ),
-                                                        android.widget.Toast.LENGTH_SHORT
-                                                )
-                                                .show()
-                                    },
-                                    onEditClick = {
-                                        activeMenuCardId = null
-                                        onEditCardClick(card.id)
-                                    },
-                                    onSelectionChange = { viewModel.toggleSelection(card.id) },
-                                    onDeleteClick = {
-                                        cardToDelete = it
-                                        showDeleteDialog = true
+                                card = card,
+                                bank = bank,
+                                isEditMode = uiState.isEditMode,
+                                isSelected = uiState.selectedIds.contains(card.id),
+                                isRevealed = revealedCardId == card.id,
+                                onReveal = {
+                                    revealedCardId = card.id
+                                    activeMenuCardId = null
+                                },
+                                onCollapse = {
+                                    if (revealedCardId == card.id) revealedCardId = null
+                                },
+                                onCardClick = {
+                                    if (revealedCardId != null || activeMenuCardId != null) {
                                         revealedCardId = null
                                         activeMenuCardId = null
+                                    } else {
+                                        onCardClick(card.id)
                                     }
+                                },
+                                onCardLongClick = {
+                                    revealedCardId = null
+                                    activeMenuCardId = card.id
+                                },
+                                isMenuExpanded = activeMenuCardId == card.id,
+                                onMenuDismiss = { activeMenuCardId = null },
+                                onMultiSelectClick = {
+                                    activeMenuCardId = null
+                                    viewModel.toggleEditMode(true)
+                                    viewModel.toggleSelection(card.id)
+                                },
+                                onCopyClick = {
+                                    activeMenuCardId = null
+                                    val clipboard =
+                                        androidx.core.content.ContextCompat
+                                            .getSystemService(
+                                                context,
+                                                android.content
+                                                    .ClipboardManager::class
+                                                    .java,
+                                            )
+                                    val clip =
+                                        android.content.ClipData.newPlainText(
+                                            context.getString(R.string.label_card_info),
+                                            "${bank?.name ?: ""} | ${card.holderName} | ${card.cardNumber}",
+                                        )
+                                    clipboard?.setPrimaryClip(clip)
+                                    android.widget.Toast
+                                        .makeText(
+                                            context,
+                                            context.getString(
+                                                R.string.format_copied_card,
+                                                "${bank?.name ?: ""} ${card.holderName} ${card.cardNumber}",
+                                            ),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                },
+                                onEditClick = {
+                                    activeMenuCardId = null
+                                    onEditCardClick(card.id)
+                                },
+                                onSelectionChange = { viewModel.toggleSelection(card.id) },
+                                onDeleteClick = {
+                                    cardToDelete = it
+                                    showDeleteDialog = true
+                                    revealedCardId = null
+                                    activeMenuCardId = null
+                                },
                             )
                         }
                     }
@@ -240,156 +240,172 @@ fun CardListScreen(
     // Dialogs
     if (showAddCardSheet) {
         AddCardTypeSheet(
-                onDismissRequest = { showAddCardSheet = false },
-                onCreditCardClick = {
-                    showAddCardSheet = false
-                    onAddCardClick(CardType.CREDIT)
-                },
-                onDebitCardClick = {
-                    showAddCardSheet = false
-                    onAddCardClick(CardType.DEBIT)
-                }
+            onDismissRequest = { showAddCardSheet = false },
+            onCreditCardClick = {
+                showAddCardSheet = false
+                onAddCardClick(CardType.CREDIT)
+            },
+            onDebitCardClick = {
+                showAddCardSheet = false
+                onAddCardClick(CardType.DEBIT)
+            },
         )
     }
 
     if (showDeleteDialog) {
         val deleteCount = if (cardToDelete != null) 1 else uiState.selectedIds.size
         AlertDialog(
-                onDismissRequest = {
-                    showDeleteDialog = false
-                    cardToDelete = null
-                },
-                title = { Text(stringResource(R.string.delete_card)) },
-                text = {
-                    Text(stringResource(R.string.delete_dialog_message_template, deleteCount))
-                },
-                confirmButton = {
-                    Button(
-                            onClick = {
-                                if (cardToDelete != null) {
-                                    // Single delete
-                                    // We don't have single delete in VM exposed directly for list
-                                    // screen usage conveniently
-                                    // But we can assume we might need to add it or use select logic
-                                    // Actually AddCardViewModel has deleteCard, but
-                                    // CardListViewModel has deleteSelectedCards
-                                    // Let's modify CardListViewModel to support deleting a specific
-                                    // list of IDs or just update selection
-                                    viewModel.deleteCard(cardToDelete!!.id)
-                                } else {
-                                    viewModel.deleteSelectedCards()
-                                }
-                                showDeleteDialog = false
-                                cardToDelete = null
-                            },
-                            colors =
-                                    ButtonDefaults.buttonColors(
-                                            containerColor = MaterialTheme.colorScheme.error
-                                    )
-                    ) { Text(stringResource(R.string.delete)) }
-                },
-                dismissButton = {
-                    TextButton(
-                            onClick = {
-                                showDeleteDialog = false
-                                cardToDelete = null
-                            }
-                    ) { Text(stringResource(R.string.cancel)) }
-                }
+            onDismissRequest = {
+                showDeleteDialog = false
+                cardToDelete = null
+            },
+            title = { Text(stringResource(R.string.delete_card)) },
+            text = {
+                Text(stringResource(R.string.delete_dialog_message_template, deleteCount))
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (cardToDelete != null) {
+                            // Single delete
+                            // We don't have single delete in VM exposed directly for list
+                            // screen usage conveniently
+                            // But we can assume we might need to add it or use select logic
+                            // Actually AddCardViewModel has deleteCard, but
+                            // CardListViewModel has deleteSelectedCards
+                            // Let's modify CardListViewModel to support deleting a specific
+                            // list of IDs or just update selection
+                            viewModel.deleteCard(cardToDelete!!.id)
+                        } else {
+                            viewModel.deleteSelectedCards()
+                        }
+                        showDeleteDialog = false
+                        cardToDelete = null
+                    },
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                        ),
+                ) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        cardToDelete = null
+                    },
+                ) { Text(stringResource(R.string.cancel)) }
+            },
         )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SimpleTopBar(title: String, onSettingsClick: () -> Unit, onLockClick: () -> Unit) {
+fun SimpleTopBar(
+    title: String,
+    onSettingsClick: () -> Unit,
+    onLockClick: () -> Unit,
+) {
     TopAppBar(
-            title = { Text(title) },
-            actions = {
-                IconButton(onClick = onLockClick) {
-                    Icon(
-                            imageVector = Icons.Default.Lock,
-                            contentDescription = stringResource(R.string.cd_lock_app)
-                    )
-                }
-                IconButton(onClick = onSettingsClick) {
-                    Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.action_settings)
-                    )
-                }
-            },
-            colors =
-                    TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.background
-                    )
+        title = { Text(title) },
+        actions = {
+            IconButton(onClick = onLockClick) {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = stringResource(R.string.cd_lock_app),
+                )
+            }
+            IconButton(onClick = onSettingsClick) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.action_settings),
+                )
+            }
+        },
+        colors =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+            ),
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectionTopBar(
-        selectedCount: Int,
-        isAllSelected: Boolean,
-        onCloseSelection: () -> Unit,
-        onSelectAll: () -> Unit,
-        onDeleteClick: () -> Unit
+    selectedCount: Int,
+    isAllSelected: Boolean,
+    onCloseSelection: () -> Unit,
+    onSelectAll: () -> Unit,
+    onDeleteClick: () -> Unit,
 ) {
     TopAppBar(
-            title = { Text(stringResource(R.string.selection_title_template, selectedCount)) },
-            navigationIcon = {
-                IconButton(onClick = onCloseSelection) {
-                    Icon(
-                            Icons.Default.Close,
-                            contentDescription = stringResource(R.string.cd_close_selection)
-                    )
-                }
-            },
-            actions = {
-                IconButton(onClick = onSelectAll) {
-                    Icon(
-                            imageVector =
-                                    if (isAllSelected) Icons.Default.CheckCircle
-                                    else Icons.Outlined.CheckCircle,
-                            contentDescription =
-                                    if (isAllSelected) stringResource(R.string.cd_deselect_all)
-                                    else stringResource(R.string.cd_select_all),
-                            tint =
-                                    if (isAllSelected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onDeleteClick) {
-                    Icon(
-                            Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.cd_delete)
-                    )
-                }
-            },
-            colors =
-                    TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+        title = { Text(stringResource(R.string.selection_title_template, selectedCount)) },
+        navigationIcon = {
+            IconButton(onClick = onCloseSelection) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = stringResource(R.string.cd_close_selection),
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onSelectAll) {
+                Icon(
+                    imageVector =
+                        if (isAllSelected) {
+                            Icons.Default.CheckCircle
+                        } else {
+                            Icons.Outlined.CheckCircle
+                        },
+                    contentDescription =
+                        if (isAllSelected) {
+                            stringResource(R.string.cd_deselect_all)
+                        } else {
+                            stringResource(R.string.cd_select_all)
+                        },
+                    tint =
+                        if (isAllSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                )
+            }
+            IconButton(onClick = onDeleteClick) {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.cd_delete),
+                )
+            }
+        },
+        colors =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
     )
 }
 
 @Composable
-fun EmptyState(modifier: Modifier = Modifier, message: String) {
+fun EmptyState(
+    modifier: Modifier = Modifier,
+    message: String,
+) {
     Column(
-            modifier = modifier,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-                painter = painterResource(R.drawable.ic_credit_card),
-                contentDescription = null,
-                modifier = Modifier.padding(bottom = 16.dp).size(64.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            painter = painterResource(R.drawable.ic_credit_card),
+            contentDescription = null,
+            modifier = Modifier.padding(bottom = 16.dp).size(64.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

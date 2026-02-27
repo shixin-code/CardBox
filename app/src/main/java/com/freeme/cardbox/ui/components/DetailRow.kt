@@ -33,13 +33,13 @@ import com.freeme.cardbox.ui.theme.TextHint
 fun DetailRow(
     label: String,
     value: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     BaseDetailRow(label = label, modifier = modifier) {
         Text(
             text = value,
             fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -49,30 +49,31 @@ fun CopyableDetailRow(
     label: String,
     value: String,
     onCopyClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     BaseDetailRowContent(
         label = label,
-        modifier = modifier
-            .fillMaxWidth(),
+        modifier =
+            modifier
+                .fillMaxWidth(),
         trailingContent = {
             IconButton(
                 onClick = onCopyClick,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(24.dp),
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_content_copy),
                     contentDescription = "Copy",
-                    tint = Primary
+                    tint = Primary,
                 )
             }
-        }
+        },
     ) {
         Text(
             text = value,
             fontSize = 16.sp,
             fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -83,32 +84,34 @@ fun ToggleDetailRow(
     value: String,
     isVisible: Boolean,
     onToggleClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     BaseDetailRowContent(
         label = label,
-        modifier = modifier
-            .fillMaxWidth(),
+        modifier =
+            modifier
+                .fillMaxWidth(),
         trailingContent = {
             IconButton(
                 onClick = onToggleClick,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(24.dp),
             ) {
                 Icon(
-                    painter = painterResource(
-                        id = if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
-                    ),
+                    painter =
+                        painterResource(
+                            id = if (isVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
+                        ),
                     contentDescription = "Toggle Visibility",
-                    tint = Primary
+                    tint = Primary,
                 )
             }
-        }
+        },
     ) {
         Text(
             text = if (isVisible) value else "•••",
             fontSize = 16.sp,
             fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -118,23 +121,24 @@ fun IconDetailRow(
     label: String,
     value: String,
     iconResId: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     BaseDetailRow(label = label, modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Image(
                 painter = painterResource(id = iconResId),
                 contentDescription = null,
-                modifier = Modifier
-                    .size(24.dp)
-                    .padding(end = 8.dp)
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .padding(end = 8.dp),
             )
-            
+
             Text(
                 text = value,
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurface,
-                 modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -144,12 +148,12 @@ fun IconDetailRow(
 private fun BaseDetailRow(
     label: String,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     BaseDetailRowContent(
         label = label,
         modifier = modifier.fillMaxWidth(),
-        content = content
+        content = content,
     )
 }
 
@@ -158,22 +162,23 @@ private fun BaseDetailRowContent(
     label: String,
     modifier: Modifier = Modifier,
     trailingContent: (@Composable () -> Unit)? = null,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     Column(
-        modifier = modifier
-            .padding(vertical = 8.dp)
+        modifier =
+            modifier
+                .padding(vertical = 8.dp),
     ) {
         Text(
             text = label.uppercase(),
             fontSize = 12.sp,
             color = TextHint,
-            letterSpacing = 0.5.sp // Approx 0.05em
+            letterSpacing = 0.5.sp, // Approx 0.05em
         )
         Spacer(modifier = Modifier.height(2.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Box(modifier = Modifier.weight(1f)) {
                 content()

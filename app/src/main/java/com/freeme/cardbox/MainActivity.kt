@@ -22,7 +22,6 @@ val LocalCardScanSheet = compositionLocalOf<CardScanSheet?> { null }
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-
     // CardScanSheet 必须在 Activity 的 STARTED 状态之前注册
     private var cardScanSheet: CardScanSheet? = null
 
@@ -30,54 +29,60 @@ class MainActivity : AppCompatActivity() {
     var onCardScanned: ((pan: String, expiry: String?, name: String?) -> Unit)? = null
 
     private val screenOffReceiver =
-            object : BroadcastReceiver() {
-                override fun onReceive(context: Context?, intent: Intent?) {
-                    if (intent?.action == Intent.ACTION_SCREEN_OFF) {
-                        // 手机锁屏时，重置认证状态
-                        AppConfig.setAuthenticated(false)
-                    }
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context?,
+                intent: Intent?,
+            ) {
+                if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                    // 手机锁屏时，重置认证状态
+                    AppConfig.setAuthenticated(false)
                 }
             }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Initialize language
-        com.freeme.cardbox.util.LanguageManager.getInstance(this).initLanguage()
+        com.freeme.cardbox.util.LanguageManager
+            .getInstance(this)
+            .initLanguage()
 
         // Initialize theme
-        com.freeme.cardbox.util.ThemeManager.getInstance(this).initTheme()
+        com.freeme.cardbox.util.ThemeManager
+            .getInstance(this)
+            .initTheme()
 
         // 在 STARTED 之前初始化 CardScanSheet (registerForActivityResult 要求)
         cardScanSheet =
-                CardScanSheet.create(
-                        from = this,
-                        cardScanSheetResultCallback =
-                                object : CardScanSheet.CardScanResultCallback {
-                                    override fun onCardScanSheetResult(
-                                            cardScanSheetResult:
-                                                    com.stripe.android.stripecardscan.cardscan.CardScanSheetResult
-                                    ) {
-                                        when (cardScanSheetResult) {
-                                            is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Completed -> {
-                                                val scannedCard = cardScanSheetResult.scannedCard
-                                                onCardScanned?.invoke(scannedCard.pan, null, null)
-                                            }
-                                            is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Canceled -> {
-                                                // 用户取消
-                                            }
-                                            is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Failed -> {
-                                                android.widget.Toast.makeText(
-                                                                this@MainActivity,
-                                                                "扫描失败: ${cardScanSheetResult.error.message}",
-                                                                android.widget.Toast.LENGTH_SHORT
-                                                        )
-                                                        .show()
-                                            }
-                                        }
-                                    }
+            CardScanSheet.create(
+                from = this,
+                cardScanSheetResultCallback =
+                    object : CardScanSheet.CardScanResultCallback {
+                        override fun onCardScanSheetResult(cardScanSheetResult: com.stripe.android.stripecardscan.cardscan.CardScanSheetResult) {
+                            when (cardScanSheetResult) {
+                                is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Completed -> {
+                                    val scannedCard = cardScanSheetResult.scannedCard
+                                    onCardScanned?.invoke(scannedCard.pan, null, null)
                                 }
-                )
+
+                                is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Canceled -> {
+                                    // 用户取消
+                                }
+
+                                is com.stripe.android.stripecardscan.cardscan.CardScanSheetResult.Failed -> {
+                                    android.widget.Toast
+                                        .makeText(
+                                            this@MainActivity,
+                                            "扫描失败: ${cardScanSheetResult.error.message}",
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                }
+                            }
+                        }
+                    },
+            )
 
         // 注册锁屏监听
         val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
@@ -143,8 +148,8 @@ class MainActivity : AppCompatActivity() {
             val timeDiffMillis = currentTime - AppConfig.lastBackgroundTime
             val timeoutMillis = timeoutMinutes * 60 * 1000L
             android.util.Log.d(
-                    "CardBoxLock",
-                    "onResume: diff=${timeDiffMillis/1000}s, limit=${timeoutMinutes}min"
+                "CardBoxLock",
+                "onResume: diff=${timeDiffMillis / 1000}s, limit=${timeoutMinutes}min",
             )
 
             if (timeDiffMillis > timeoutMillis) {

@@ -14,20 +14,15 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
-        return AppDatabase.getDatabase(context)
-    }
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+    ): AppDatabase = AppDatabase.getDatabase(context)
 
     @Provides
-    fun provideCardDao(database: AppDatabase): CardDao {
-        return database.cardDao()
-    }
+    fun provideCardDao(database: AppDatabase): CardDao = database.cardDao()
 
     @Provides
-    fun provideBankDao(database: AppDatabase): BankDao {
-        return database.bankDao()
-    }
+    fun provideBankDao(database: AppDatabase): BankDao = database.bankDao()
 }

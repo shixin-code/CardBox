@@ -33,35 +33,38 @@ fun BankItem(
     bank: Bank,
     onBankClick: (Bank) -> Unit,
     onDeleteClick: ((Bank) -> Unit)? = null, // Nullable implies visibility
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    
+
     // Resolve helper for dynamic icon resource
-    val iconResId = remember(bank.iconResName) {
-        if (!bank.iconResName.isNullOrEmpty()) {
-            context.resources.getIdentifier(
-                bank.iconResName,
-                "drawable",
-                context.packageName
-            ).takeIf { it != 0 } ?: R.drawable.ic_bank_default
-        } else {
-            R.drawable.ic_bank_default
+    val iconResId =
+        remember(bank.iconResName) {
+            if (!bank.iconResName.isNullOrEmpty()) {
+                context.resources
+                    .getIdentifier(
+                        bank.iconResName,
+                        "drawable",
+                        context.packageName,
+                    ).takeIf { it != 0 } ?: R.drawable.ic_bank_default
+            } else {
+                R.drawable.ic_bank_default
+            }
         }
-    }
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onBankClick(bank) }
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable { onBankClick(bank) }
+                .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         // Bank Icon
         Image(
             painter = painterResource(id = iconResId),
             contentDescription = bank.name,
-            modifier = Modifier.size(40.dp)
+            modifier = Modifier.size(40.dp),
         )
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -71,19 +74,19 @@ fun BankItem(
             text = bank.name,
             modifier = Modifier.weight(1f),
             fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
 
         // Delete Button (if provided)
         if (onDeleteClick != null) {
             IconButton(
                 onClick = { onDeleteClick(bank) },
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(36.dp),
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_delete),
                     contentDescription = "Delete",
-                    tint = Error
+                    tint = Error,
                 )
             }
         }
@@ -94,17 +97,18 @@ fun BankItem(
 @Composable
 fun BankItemPreview() {
     CardBoxTheme {
-        val sampleBank = Bank(
-            id = 1,
-            name = "招商银行",
-            code = "CMB",
-            iconResName = "ic_bank_cmb" // Assumes this resource exists or falls back
-        )
-        
+        val sampleBank =
+            Bank(
+                id = 1,
+                name = "招商银行",
+                code = "CMB",
+                iconResName = "ic_bank_cmb", // Assumes this resource exists or falls back
+            )
+
         BankItem(
             bank = sampleBank,
             onBankClick = {},
-            onDeleteClick = {}
+            onDeleteClick = {},
         )
     }
 }

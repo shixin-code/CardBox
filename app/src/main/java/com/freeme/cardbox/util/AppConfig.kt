@@ -38,11 +38,15 @@ object AppConfig {
 
     // ==================== 排序参数持久化 ====================
 
-    fun saveSortPreference(type: SortType, order: SortOrder) {
-        prefs.edit()
-                .putString(KEY_SORT_TYPE, type.name)
-                .putString(KEY_SORT_ORDER, order.name)
-                .apply()
+    fun saveSortPreference(
+        type: SortType,
+        order: SortOrder,
+    ) {
+        prefs
+            .edit()
+            .putString(KEY_SORT_TYPE, type.name)
+            .putString(KEY_SORT_ORDER, order.name)
+            .apply()
     }
 
     fun getSavedSortType(): SortType {
